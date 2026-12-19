@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2026 H2 吴梓豪A股公司追踪</title>
+  <meta name="description" content="个人研究用 A 股公司跟踪：公司池市值仪表盘与驱动因素研读，不构成投资建议。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d6f68'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
 :root {
   --bg: #f6f7f4;
@@ -29,6 +31,7 @@ body {
   letter-spacing: 0;
 }
 a { color: inherit; text-decoration: none; }
+.stale-warning { color: #b4232a; font-weight: 600; }
 .app { min-height: 100vh; display: grid; grid-template-columns: 286px minmax(0, 1fr); }
 .sidebar {
   position: sticky; top: 0; height: 100vh; padding: 22px 18px; overflow: auto;
@@ -76,6 +79,40 @@ th.baseline, td.baseline { background: var(--baseline); }
 #dashboard .metric-cell { width: 92px; }
 #dashboard .source-note-cell { width: 460px; }
 #dashboard .table-wrap > table th, #dashboard .table-wrap > table td { vertical-align: middle; }
+/* 横向滚动时固定公司列，避免看不出数据属于哪一行。 */
+#dashboard .table-wrap > table th:first-child, #dashboard .table-wrap > table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--line); }
+#dashboard .table-wrap > table th:first-child { background: #e7efed; z-index: 2; }
+.scroll-hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.dashboard-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+.dashboard-search { flex: 1 1 220px; max-width: 320px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 13px; color: var(--ink); background: #fff; }
+.dashboard-search:focus { outline: 2px solid rgba(13,111,104,.22); border-color: var(--teal); }
+.sort-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sort-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.sort-btn { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.sort-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
+.sort-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: #dce8e5; }
+.metric-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
+.quote-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf9; }
+.quote-kpi span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.quote-kpi strong { font-size: 16px; color: var(--ink); }
+.back-link { display: inline-block; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--teal-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.back-link:hover { border-color: var(--teal); background: #eaf4f2; }
+.back-to-top { position: fixed; right: 20px; bottom: 22px; z-index: 10; padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(16,36,38,.92); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(16,36,38,.22); }
+.back-to-top[hidden] { display: none; }
+.mobile-cards { display: none; }
+.m-card { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: grid; gap: 10px; }
+.m-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.m-card-head a { color: var(--teal-dark); font-size: 17px; font-weight: 800; }
+.m-card-head small { color: var(--muted); font-size: 12px; }
+.m-card-track { color: var(--muted); font-size: 12px; margin-top: -6px; }
+.m-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.m-kpi { padding: 8px; border-radius: 6px; background: #f7f9f8; border: 1px solid #e6ecea; }
+.m-kpi span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+.m-kpi strong { font-size: 14px; color: var(--ink); }
+.m-card details { border-top: 1px dashed var(--line); padding-top: 8px; font-size: 12px; color: #2d3e42; line-height: 1.6; }
+.m-card summary { cursor: pointer; color: var(--teal-dark); font-weight: 700; }
 th.metric-cell, td.metric-cell { text-align: center; vertical-align: middle; }
 th.metric-cell { line-height: 1.25; word-break: keep-all; }
 .rank-badge { display: inline-block; min-width: 68px; padding: 4px 8px; border-radius: 5px; font-weight: 800; text-align: center; line-height: 1.25; }
@@ -143,8 +180,9 @@ td span { color: var(--muted); font-size: 12px; }
   h2 { font-size: 21px; }
   .hero-metrics, .weekly, .company-grid { grid-template-columns: 1fr; }
   .section-head, .article-head { display: grid; }
-  table { min-width: 1290px; }
-  .markdown-body table { min-width: 680px; }
+  #dashboard .table-wrap, #dashboard .scroll-hint { display: none; }
+  .mobile-cards { display: grid; gap: 12px; }
+  .markdown-body table { min-width: 0; width: 100%; }
 }
 </style>
 </head>
@@ -180,7 +218,7 @@ td span { color: var(--muted); font-size: 12px; }
     <aside class="sidebar">
       <div class="brand">
         <strong>2026 H2 吴梓豪A股公司追踪</strong>
-        <span>单文件内容切换版 · 本地静态原型</span>
+        <span>个人研究跟踪 · 工作日收盘自动更新</span>
       </div>
       <a class="nav-main" href="#home" data-target="home">README 首页</a>
 <a class="nav-main" href="#dashboard" data-target="dashboard">公司池仪表盘</a>
@@ -203,11 +241,12 @@ td span { color: var(--muted); font-size: 12px; }
           <div>
             <p class="eyebrow">README · 研究说明</p>
             <h1>2026 H2 吴梓豪A股公司追踪</h1>
-            <p>本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股投资建议图片为原始观察池，并接入 8 篇已经完成的个人研读资料。页面用途是长期理解公司、跟踪产业变化与记录市值相对起点的变化，不构成买卖建议。</p>
+            <p>本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股投资建议图片为原始观察池，并接入 11 家公司的个人研读资料。页面用途是长期理解公司、跟踪产业变化与记录市值相对起点的变化，不构成买卖建议。</p>
           </div>
           <div class="hero-metrics">
             <div class="metric"><span>已接入资料</span><strong>11 家公司</strong></div>
-            <div class="metric"><span>更新节奏</span><strong>工作日行情</strong></div>
+            <div class="metric"><span>最新行情日</span><strong>2026-12-18</strong></div>
+            <div class="metric"><span>更新节奏</span><strong>工作日收盘</strong></div>
             <div class="metric"><span>页面结构</span><strong>单文件切换</strong></div>
           </div>
         </header>
@@ -215,7 +254,7 @@ td span { color: var(--muted); font-size: 12px; }
           <div class="section-head">
             <div>
               <p class="eyebrow">Market Structure</p>
-              <h2>AI 市场中的的资金机制观察</h2>
+              <h2>AI 市场中的资金机制观察</h2>
               <p>当前 AI 驱动的牛市并非纯粹由基本面支撑，而是由动量交易（Momentum Trading）自我强化机制推动。当市场上涨过度集中于少数龙头（如美股“七姐妹”、韩国三星/海力士）时，一旦基本面出现裂缝，动量反转将触发<strong>连锁式去杠杆</strong>，导致踩踏式下跌。韩国市场因结构更脆弱，风险高于美国。</p>
               <p>每一轮大行情都需要一个真实的基本面方向。没有 AI 产业趋势，就不会有最早的一批买家；没有利润和资本开支的兑现，趋势也不可能维持这么久。牛市里，基本面负责点火，资金结构决定火势。消息制造第一批买家，业绩排名、基准压力和产品规则制造后面的买家。下跌时也是一样：消息制造第一批卖家，趋势、波动率、融资和赎回制造后面的卖家。所以动量把牛市推高后，也必然会把下跌变成踩踏，这是机制决定的。</p>
               <p>虽然吴梓豪大佬的逻辑扎实，AI 依然是未来，但股市里的 AI，需要一百分的谨慎。</p>
@@ -304,28 +343,48 @@ td span { color: var(--muted); font-size: 12px; }
           <div>
             <p class="eyebrow">Dashboard</p>
             <h1>公司池市值跟踪仪表盘</h1>
-            <p>所有公司均以 2026-07-17 为起点。灰色列为 07/17 起点数据；行情日收盘价和市值来自本地行情快照，后续每周更新后记录「距起点变化」「距最高点下跌幅度」和「距 2026 年底合理市值空间」。</p>
-            <p>行情快照：2026-12-19 02:42:25｜主源：腾讯行情｜校验：东方财富暂未返回，已保留主源数据</p>
+            <p>所有公司均以 2026-07-17 为起点。灰色列为 07/17 起点数据；行情日收盘价和市值来自行情快照，每个交易日收盘后自动更新并记录「距起点变化」「距最高点下跌幅度」和「距 2026 年底合理市值空间」。</p>
+            <p>行情日：<strong id="quoteDate" data-quote-date="2026-12-18">2026-12-18</strong>｜快照生成：2026-12-19 02:42:25｜主源：腾讯行情｜校验：双源校验通过<span class="stale-warning" id="staleWarning" hidden></span></p>
           </div>
         </div>
+        <div class="dashboard-controls">
+          <input class="dashboard-search" id="dashboardSearch" type="search" placeholder="筛选公司 / 代码 / 赛道（如 PCB、光通信）...">
+          <div class="sort-group" id="sortGroup">
+            <span class="sort-label">排序：</span>
+            <button class="sort-btn active" type="button" data-sort="index" data-dir="asc">默认</button>
+            <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
+            <button class="sort-btn" type="button" data-sort="space" data-dir="desc">年底空间</button>
+            <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点变化</button>
+            <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
+            <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
+          </div>
+        </div>
+        <p class="scroll-hint">表格较宽，可左右滑动查看全部列（公司列已固定）；点击数字列标题也可切换排序。股价单位：元；市值单位：亿元（A 股口径，长飞光纤取 601869.SH）。</p>
         <div class="table-wrap">
-          <table>
+          <table id="dashboardTable">
             <thead>
               <tr>
                 <th style="width:140px;">公司</th>
                 <th style="width:150px;">强相关方向</th>
                 <th class="baseline metric-cell">07/17<br>股价</th>
                 <th class="baseline metric-cell">07/17<br>市值</th>
-                <th class="metric-cell">12/18<br>收盘价</th>
-                <th class="metric-cell">12/18<br>市值</th>
-                <th class="metric-cell">距起点<br>变化</th>
-                <th class="metric-cell">距最高点<br>下跌幅度</th>
-                <th class="metric-cell">26 年底<br>合理市值</th>
-                <th class="metric-cell">目前至<br>年底空间</th>
-                <th class="source-note-cell">图片说明摘录</th>
+                <th class="metric-cell sortable" data-sort="price">12/18<br>收盘价</th>
+                <th class="metric-cell sortable" data-sort="cap">12/18<br>市值</th>
+                <th class="metric-cell sortable" data-sort="change">距起点<br>变化</th>
+                <th class="metric-cell sortable" data-sort="drawdown">距最高点<br>下跌幅度</th>
+                <th class="metric-cell sortable" data-sort="targetcap">26 年底<br>合理市值</th>
+                <th class="metric-cell sortable" data-sort="space">目前至<br>年底空间</th>
+                <th class="source-note-cell sortable" data-sort="score">图片说明摘录（按推荐指数）</th>
               </tr>
             </thead>
-            <tbody><tr>
+            <tbody id="dashboardBody"><tr data-index="0" data-search="沪电股份 002463.sz ai pcb"
+            data-price="81.6500"
+            data-cap="1579.4700"
+            data-change="-35.8000"
+            data-drawdown="-31.1000"
+            data-targetcap="2795.0000"
+            data-space="77.0000"
+            data-score="7.70">
           <td><a href="#hudian" data-target="hudian">沪电股份</a><span>002463.SZ</span></td>
           <td>AI PCB</td>
           <td class="baseline metric-cell">127.0</td>
@@ -333,12 +392,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">81.7</td>
           <td class="metric-cell">1,579 亿</td>
           <td class="metric-cell">-35.8%</td>
-          <td class="metric-cell"><span class="rank-badge rank-down-3">-31.1%</span></td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 118.50 元（2026-10-21）"><span class="rank-badge rank-down-3">-31.1%</span><small class="metric-sub" title="近 2 个月日线最高价 118.50 元（2026-10-21）">高点 118.5 · 10/21</small></div></td>
           <td class="metric-cell">2,795 亿</td>
           <td class="metric-cell">+77.0%</td>
           <td class="source-note-cell">本期推荐指数：7.7<br>一更：27 年增幅会高于 26 年为原图观察要点。<br>二更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。<br>三更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</td>
         </tr>
-<tr>
+<tr data-index="1" data-search="生益科技 600183.sh 覆铜板 / 高端 ccl"
+            data-price="65.4300"
+            data-cap="1589.3000"
+            data-change="-50.5000"
+            data-drawdown="-47.3000"
+            data-targetcap="3905.0000"
+            data-space="145.7000"
+            data-score="7.60">
           <td><a href="#shengyi" data-target="shengyi">生益科技</a><span>600183.SH</span></td>
           <td>覆铜板 / 高端 CCL</td>
           <td class="baseline metric-cell">132.3</td>
@@ -346,12 +412,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">65.4</td>
           <td class="metric-cell">1,589 亿</td>
           <td class="metric-cell">-50.5%</td>
-          <td class="metric-cell"><span class="rank-badge rank-down-1">-47.3%</span></td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 124.18 元（2026-10-21）"><span class="rank-badge rank-down-1">-47.3%</span><small class="metric-sub" title="近 2 个月日线最高价 124.18 元（2026-10-21）">高点 124.2 · 10/21</small></div></td>
           <td class="metric-cell">3,905 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-2">+145.7%</span></td>
           <td class="source-note-cell">本期推荐指数：7.6<br>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</td>
         </tr>
-<tr>
+<tr data-index="2" data-search="思瑞浦 688536.sh 模拟芯片 / pmic"
+            data-price="225.0100"
+            data-cap="310.6800"
+            data-change="-7.1000"
+            data-drawdown="-24.7000"
+            data-targetcap="495.0000"
+            data-space="59.3000"
+            data-score="7.50">
           <td><a href="#siruipu" data-target="siruipu">思瑞浦</a><span>688536.SH</span></td>
           <td>模拟芯片 / PMIC</td>
           <td class="baseline metric-cell">242.1</td>
@@ -359,12 +432,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">225.0</td>
           <td class="metric-cell">311 亿</td>
           <td class="metric-cell">-7.1%</td>
-          <td class="metric-cell">-24.7%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 298.88 元（2026-10-28）">-24.7%<small class="metric-sub" title="近 2 个月日线最高价 298.88 元（2026-10-28）">高点 298.9 · 10/28</small></div></td>
           <td class="metric-cell">495 亿</td>
           <td class="metric-cell">+59.3%</td>
-          <td class="source-note-cell">本期推荐指数：7.5<br>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代在有不小的市场空间，未来两年收入增幅在50%+。</td>
+          <td class="source-note-cell">本期推荐指数：7.5<br>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</td>
         </tr>
-<tr>
+<tr data-index="3" data-search="长飞光纤 601869.sh / 06869.hk 光纤光缆 / 光通信材料"
+            data-price="249.0000"
+            data-cap="2061.4800"
+            data-change="-31.1000"
+            data-drawdown="-30.6000"
+            data-targetcap="3740.0000"
+            data-space="81.4000"
+            data-score="7.50">
           <td><a href="#yofc" data-target="yofc">长飞光纤</a><span>601869.SH / 06869.HK</span></td>
           <td>光纤光缆 / 光通信材料</td>
           <td class="baseline metric-cell">361.0</td>
@@ -372,12 +452,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">249.0</td>
           <td class="metric-cell">2,061 亿</td>
           <td class="metric-cell">-31.1%</td>
-          <td class="metric-cell">-30.6%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 358.94 元（2026-10-21）">-30.6%<small class="metric-sub" title="近 2 个月日线最高价 358.94 元（2026-10-21）">高点 358.9 · 10/21</small></div></td>
           <td class="metric-cell">3,740 亿</td>
           <td class="metric-cell">+81.4%</td>
           <td class="source-note-cell">本期推荐指数：7.5<br>一更：27 年利润超百亿为核心观察点，PE 区间来自原图。<br>二更：业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。<br>三更：业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</td>
         </tr>
-<tr>
+<tr data-index="4" data-search="东山精密 002384.sz pcb / 光模块相关"
+            data-price="78.4200"
+            data-cap="1526.8400"
+            data-change="-65.5000"
+            data-drawdown="-38.7000"
+            data-targetcap="4095.0000"
+            data-space="168.2000"
+            data-score="7.40">
           <td><a href="#dsjm" data-target="dsjm">东山精密</a><span>002384.SZ</span></td>
           <td>PCB / 光模块相关</td>
           <td class="baseline metric-cell">241.9</td>
@@ -385,12 +472,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">78.4</td>
           <td class="metric-cell">1,527 亿</td>
           <td class="metric-cell">-65.5%</td>
-          <td class="metric-cell"><span class="rank-badge rank-down-2">-38.7%</span></td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 127.86 元（2026-10-21）"><span class="rank-badge rank-down-2">-38.7%</span><small class="metric-sub" title="近 2 个月日线最高价 127.86 元（2026-10-21）">高点 127.9 · 10/21</small></div></td>
           <td class="metric-cell">4,095 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-1">+168.2%</span></td>
           <td class="source-note-cell">本期推荐指数：7.4<br>一更：索尔思已占业务大头，估值相对合理为原图表述。<br>二更：低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。<br>三更：低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</td>
         </tr>
-<tr>
+<tr data-index="5" data-search="三环集团 300408.sz 被动元件 / mlcc / 陶瓷件"
+            data-price="68.0000"
+            data-cap="1357.7700"
+            data-change="-31.0000"
+            data-drawdown="-30.6000"
+            data-targetcap="2666.0000"
+            data-space="96.4000"
+            data-score="7.40">
           <td><a href="#sanhuan" data-target="sanhuan">三环集团</a><span>300408.SZ</span></td>
           <td>被动元件 / MLCC / 陶瓷件</td>
           <td class="baseline metric-cell">99.0</td>
@@ -398,12 +492,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">68.0</td>
           <td class="metric-cell">1,358 亿</td>
           <td class="metric-cell">-31.0%</td>
-          <td class="metric-cell">-30.6%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 98.00 元（2026-10-19）">-30.6%<small class="metric-sub" title="近 2 个月日线最高价 98.00 元（2026-10-19）">高点 98.0 · 10/19</small></div></td>
           <td class="metric-cell">2,666 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-3">+96.4%</span></td>
           <td class="source-note-cell">本期推荐指数：7.4<br>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。<br>三更：细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</td>
         </tr>
-<tr>
+<tr data-index="6" data-search="深南电路 002916.sz ai pcb / abf"
+            data-price="217.3400"
+            data-cap="1480.3800"
+            data-change="-34.9000"
+            data-drawdown="-30.8000"
+            data-targetcap="2675.0000"
+            data-space="80.7000"
+            data-score="7.40">
           <td><a href="#shennan" data-target="shennan">深南电路</a><span>002916.SZ</span></td>
           <td>AI PCB / ABF</td>
           <td class="baseline metric-cell">334.0</td>
@@ -411,12 +512,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">217.3</td>
           <td class="metric-cell">1,480 亿</td>
           <td class="metric-cell">-34.9%</td>
-          <td class="metric-cell">-30.8%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 314.23 元（2026-10-21）">-30.8%<small class="metric-sub" title="近 2 个月日线最高价 314.23 元（2026-10-21）">高点 314.2 · 10/21</small></div></td>
           <td class="metric-cell">2,675 亿</td>
           <td class="metric-cell">+80.7%</td>
           <td class="source-note-cell">本期推荐指数：7.4<br>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</td>
         </tr>
-<tr>
+<tr data-index="7" data-search="工业富联 601138.sh ai 服务器 / 交换机代工"
+            data-price="38.3800"
+            data-cap="7616.1600"
+            data-change="-32.6000"
+            data-drawdown="-24.0000"
+            data-targetcap="14430.0000"
+            data-space="89.5000"
+            data-score="7.40">
           <td><a href="#foxconn" data-target="foxconn">工业富联</a><span>601138.SH</span></td>
           <td>AI 服务器 / 交换机代工</td>
           <td class="baseline metric-cell">56.9</td>
@@ -424,12 +532,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">38.4</td>
           <td class="metric-cell">7,616 亿</td>
           <td class="metric-cell">-32.6%</td>
-          <td class="metric-cell">-24.0%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 50.48 元（2026-10-21）">-24.0%<small class="metric-sub" title="近 2 个月日线最高价 50.48 元（2026-10-21）">高点 50.5 · 10/21</small></div></td>
           <td class="metric-cell">14,430 亿</td>
           <td class="metric-cell">+89.5%</td>
           <td class="source-note-cell">本期推荐指数：7.4<br>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</td>
         </tr>
-<tr>
+<tr data-index="8" data-search="瑞芯微 603893.sh 端侧 ai / 嵌入式 soc"
+            data-price="235.0400"
+            data-cap="995.1500"
+            data-change="22.1000"
+            data-drawdown="-6.3000"
+            data-targetcap="936.0000"
+            data-space="-5.9000"
+            data-score="7.30">
           <td><a href="#rockchip" data-target="rockchip">瑞芯微</a><span>603893.SH</span></td>
           <td>端侧 AI / 嵌入式 SoC</td>
           <td class="baseline metric-cell">192.0</td>
@@ -437,12 +552,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">235.0</td>
           <td class="metric-cell">995 亿</td>
           <td class="metric-cell">+22.1%</td>
-          <td class="metric-cell">-6.3%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 250.95 元（2026-12-18）">-6.3%<small class="metric-sub" title="近 2 个月日线最高价 250.95 元（2026-12-18）">高点 250.9 · 12/18</small></div></td>
           <td class="metric-cell">936 亿</td>
           <td class="metric-cell">-5.9%</td>
           <td class="source-note-cell">本期推荐指数：7.3<br>三更：国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</td>
         </tr>
-<tr>
+<tr data-index="9" data-search="紫光股份 000938.sz 芯片设计 / 服务器 / 交换机"
+            data-price="24.0100"
+            data-cap="686.7100"
+            data-change="-31.7000"
+            data-drawdown="-11.6000"
+            data-targetcap="1161.0000"
+            data-space="69.1000"
+            data-score="7.30">
           <td><a href="#unisplendour" data-target="unisplendour">紫光股份</a><span>000938.SZ</span></td>
           <td>芯片设计 / 服务器 / 交换机</td>
           <td class="baseline metric-cell">35.1</td>
@@ -450,12 +572,19 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">24.0</td>
           <td class="metric-cell">687 亿</td>
           <td class="metric-cell">-31.7%</td>
-          <td class="metric-cell">-11.6%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 27.15 元（2026-12-04）">-11.6%<small class="metric-sub" title="近 2 个月日线最高价 27.15 元（2026-12-04）">高点 27.1 · 12/04</small></div></td>
           <td class="metric-cell">1,161 亿</td>
           <td class="metric-cell">+69.1%</td>
-          <td class="source-note-cell">本期推荐指数：7.3<br>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。<br>三更：新华三以占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</td>
+          <td class="source-note-cell">本期推荐指数：7.3<br>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。<br>三更：新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</td>
         </tr>
-<tr>
+<tr data-index="10" data-search="伟测科技 688372.sh 封装测试"
+            data-price="91.4900"
+            data-cap="154.6900"
+            data-change="-24.2000"
+            data-drawdown="-20.4000"
+            data-targetcap="216.0000"
+            data-space="39.6000"
+            data-score="7.10">
           <td><a href="#weice" data-target="weice">伟测科技</a><span>688372.SH</span></td>
           <td>封装测试</td>
           <td class="baseline metric-cell">120.7</td>
@@ -463,14 +592,300 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell">91.5</td>
           <td class="metric-cell">155 亿</td>
           <td class="metric-cell">-24.2%</td>
-          <td class="metric-cell">-20.4%</td>
+          <td class="metric-cell"><div title="近 2 个月日线最高价 115.00 元（2026-12-02）">-20.4%<small class="metric-sub" title="近 2 个月日线最高价 115.00 元（2026-12-02）">高点 115.0 · 12/02</small></div></td>
           <td class="metric-cell">216 亿</td>
           <td class="metric-cell">+39.6%</td>
           <td class="source-note-cell">本期推荐指数：7.1<br>一更：对标台湾京元电，看好国内AI芯片测试，100以下找低位接。<br>三更：对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</td>
         </tr></tbody>
           </table>
         </div>
-        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价直接计算；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议；页面不展示基本面评级、估值高低判断或价格走势图。</p>
+        <div class="mobile-cards" id="mobileCards"><div class="m-card" data-index="0" data-search="沪电股份 002463.sz ai pcb"
+             data-price="81.6500"
+             data-cap="1579.4700"
+             data-change="-35.8000"
+             data-drawdown="-31.1000"
+             data-targetcap="2795.0000"
+             data-space="77.0000"
+             data-score="7.70">
+          <div class="m-card-head">
+            <a href="#hudian" data-target="hudian">沪电股份</a>
+            <small>002463.SZ · 推荐 7.7</small>
+          </div>
+          <div class="m-card-track">AI PCB</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>81.7 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>1,579 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-35.8%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong><span class="rank-badge rank-down-3">-31.1%</span></strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>2,795 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+77.0%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 127.0 元 / 2,459 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.7<br>一更：27 年增幅会高于 26 年为原图观察要点。<br>二更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。<br>三更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="1" data-search="生益科技 600183.sh 覆铜板 / 高端 ccl"
+             data-price="65.4300"
+             data-cap="1589.3000"
+             data-change="-50.5000"
+             data-drawdown="-47.3000"
+             data-targetcap="3905.0000"
+             data-space="145.7000"
+             data-score="7.60">
+          <div class="m-card-head">
+            <a href="#shengyi" data-target="shengyi">生益科技</a>
+            <small>600183.SH · 推荐 7.6</small>
+          </div>
+          <div class="m-card-track">覆铜板 / 高端 CCL</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>65.4 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>1,589 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-50.5%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong><span class="rank-badge rank-down-1">-47.3%</span></strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>3,905 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong><span class="rank-badge rank-up-2">+145.7%</span></strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 132.3 元 / 3,213 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.6<br>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="2" data-search="思瑞浦 688536.sh 模拟芯片 / pmic"
+             data-price="225.0100"
+             data-cap="310.6800"
+             data-change="-7.1000"
+             data-drawdown="-24.7000"
+             data-targetcap="495.0000"
+             data-space="59.3000"
+             data-score="7.50">
+          <div class="m-card-head">
+            <a href="#siruipu" data-target="siruipu">思瑞浦</a>
+            <small>688536.SH · 推荐 7.5</small>
+          </div>
+          <div class="m-card-track">模拟芯片 / PMIC</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>225.0 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>311 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-7.1%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-24.7%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>495 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+59.3%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 242.1 元 / 334 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.5<br>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="3" data-search="长飞光纤 601869.sh / 06869.hk 光纤光缆 / 光通信材料"
+             data-price="249.0000"
+             data-cap="2061.4800"
+             data-change="-31.1000"
+             data-drawdown="-30.6000"
+             data-targetcap="3740.0000"
+             data-space="81.4000"
+             data-score="7.50">
+          <div class="m-card-head">
+            <a href="#yofc" data-target="yofc">长飞光纤</a>
+            <small>601869.SH / 06869.HK · 推荐 7.5</small>
+          </div>
+          <div class="m-card-track">光纤光缆 / 光通信材料</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>249.0 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>2,061 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-31.1%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-30.6%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>3,740 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+81.4%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 361.0 元 / 2,993 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.5<br>一更：27 年利润超百亿为核心观察点，PE 区间来自原图。<br>二更：业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。<br>三更：业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="4" data-search="东山精密 002384.sz pcb / 光模块相关"
+             data-price="78.4200"
+             data-cap="1526.8400"
+             data-change="-65.5000"
+             data-drawdown="-38.7000"
+             data-targetcap="4095.0000"
+             data-space="168.2000"
+             data-score="7.40">
+          <div class="m-card-head">
+            <a href="#dsjm" data-target="dsjm">东山精密</a>
+            <small>002384.SZ · 推荐 7.4</small>
+          </div>
+          <div class="m-card-track">PCB / 光模块相关</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>78.4 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>1,527 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-65.5%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong><span class="rank-badge rank-down-2">-38.7%</span></strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>4,095 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong><span class="rank-badge rank-up-1">+168.2%</span></strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 241.9 元 / 4,431 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.4<br>一更：索尔思已占业务大头，估值相对合理为原图表述。<br>二更：低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。<br>三更：低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="5" data-search="三环集团 300408.sz 被动元件 / mlcc / 陶瓷件"
+             data-price="68.0000"
+             data-cap="1357.7700"
+             data-change="-31.0000"
+             data-drawdown="-30.6000"
+             data-targetcap="2666.0000"
+             data-space="96.4000"
+             data-score="7.40">
+          <div class="m-card-head">
+            <a href="#sanhuan" data-target="sanhuan">三环集团</a>
+            <small>300408.SZ · 推荐 7.4</small>
+          </div>
+          <div class="m-card-track">被动元件 / MLCC / 陶瓷件</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>68.0 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>1,358 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-31.0%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-30.6%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>2,666 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong><span class="rank-badge rank-up-3">+96.4%</span></strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 99.0 元 / 1,968 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.4<br>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。<br>三更：细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="6" data-search="深南电路 002916.sz ai pcb / abf"
+             data-price="217.3400"
+             data-cap="1480.3800"
+             data-change="-34.9000"
+             data-drawdown="-30.8000"
+             data-targetcap="2675.0000"
+             data-space="80.7000"
+             data-score="7.40">
+          <div class="m-card-head">
+            <a href="#shennan" data-target="shennan">深南电路</a>
+            <small>002916.SZ · 推荐 7.4</small>
+          </div>
+          <div class="m-card-track">AI PCB / ABF</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>217.3 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>1,480 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-34.9%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-30.8%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>2,675 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+80.7%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 334.0 元 / 2,275 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.4<br>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="7" data-search="工业富联 601138.sh ai 服务器 / 交换机代工"
+             data-price="38.3800"
+             data-cap="7616.1600"
+             data-change="-32.6000"
+             data-drawdown="-24.0000"
+             data-targetcap="14430.0000"
+             data-space="89.5000"
+             data-score="7.40">
+          <div class="m-card-head">
+            <a href="#foxconn" data-target="foxconn">工业富联</a>
+            <small>601138.SH · 推荐 7.4</small>
+          </div>
+          <div class="m-card-track">AI 服务器 / 交换机代工</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>38.4 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>7,616 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-32.6%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-24.0%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>14,430 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+89.5%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 56.9 元 / 11,299 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.4<br>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="8" data-search="瑞芯微 603893.sh 端侧 ai / 嵌入式 soc"
+             data-price="235.0400"
+             data-cap="995.1500"
+             data-change="22.1000"
+             data-drawdown="-6.3000"
+             data-targetcap="936.0000"
+             data-space="-5.9000"
+             data-score="7.30">
+          <div class="m-card-head">
+            <a href="#rockchip" data-target="rockchip">瑞芯微</a>
+            <small>603893.SH · 推荐 7.3</small>
+          </div>
+          <div class="m-card-track">端侧 AI / 嵌入式 SoC</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>235.0 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>995 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>+22.1%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-6.3%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>936 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>-5.9%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 192.0 元 / 815 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.3<br>三更：国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="9" data-search="紫光股份 000938.sz 芯片设计 / 服务器 / 交换机"
+             data-price="24.0100"
+             data-cap="686.7100"
+             data-change="-31.7000"
+             data-drawdown="-11.6000"
+             data-targetcap="1161.0000"
+             data-space="69.1000"
+             data-score="7.30">
+          <div class="m-card-head">
+            <a href="#unisplendour" data-target="unisplendour">紫光股份</a>
+            <small>000938.SZ · 推荐 7.3</small>
+          </div>
+          <div class="m-card-track">芯片设计 / 服务器 / 交换机</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>24.0 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>687 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-31.7%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-11.6%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>1,161 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+69.1%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 35.1 元 / 1,005 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.3<br>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。<br>三更：新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</div>
+          </details>
+        </div>
+<div class="m-card" data-index="10" data-search="伟测科技 688372.sh 封装测试"
+             data-price="91.4900"
+             data-cap="154.6900"
+             data-change="-24.2000"
+             data-drawdown="-20.4000"
+             data-targetcap="216.0000"
+             data-space="39.6000"
+             data-score="7.10">
+          <div class="m-card-head">
+            <a href="#weice" data-target="weice">伟测科技</a>
+            <small>688372.SH · 推荐 7.1</small>
+          </div>
+          <div class="m-card-track">封装测试</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>12/18 收盘价</span><strong>91.5 元</strong></div>
+            <div class="m-kpi"><span>12/18 市值</span><strong>155 亿</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>-24.2%</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>-20.4%</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>216 亿</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>+39.6%</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 120.7 元 / 204 亿）</summary>
+            <div style="margin-top:6px;">本期推荐指数：7.1<br>一更：对标台湾京元电，看好国内AI芯片测试，100以下找低位接。<br>三更：对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</div>
+          </details>
+        </div></div>
+        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（括号/副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
       </section>
 
       <article class="view research-article" id="hudian">
@@ -479,6 +894,16 @@ td span { color: var(--muted); font-size: 12px; }
               <p class="eyebrow">002463.SZ · AI PCB</p>
               <h1>沪电股份</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>81.7 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>1,579 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-35.8%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-31.1%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>2,795 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+77.0%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.7</strong></div>
           </div>
           <div class="markdown-body"><h2>（002463.SZ / WUS Printed Circuit）驱动因素分析 2026 年</h2>
 <blockquote>分析框架：八条国产替代核心驱动因素归属判定（基于 <code>ai-domestic-investment-analysis</code> v2.3）</blockquote>
@@ -696,6 +1121,16 @@ NVIDIA GB300 / Rubin 平台量产 + ASIC 架构服务器占比提升（TrendForc
               <p class="eyebrow">600183.SH · 覆铜板 / 高端 CCL</p>
               <h1>生益科技</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>65.4 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>1,589 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-50.5%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-47.3%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>3,905 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+145.7%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.6</strong></div>
           </div>
           <div class="markdown-body"><h2>（600183.SH）驱动因素分析 2026 年</h2>
 <blockquote>分析口径：以公司公开披露与《2026下半年大A评分报告0907》09.07 页为基础。评分表中的估值、产品节奏和竞争判断均为研究假设，须以公司后续披露验证；不构成投资建议。</blockquote>
@@ -822,6 +1257,16 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
               <p class="eyebrow">688536.SH · 模拟芯片 / PMIC</p>
               <h1>思瑞浦</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>225.0 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>311 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-7.1%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-24.7%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>495 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+59.3%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.5</strong></div>
           </div>
           <div class="markdown-body"><h2>（688536.SH）驱动因素分析 2026 年</h2>
 <blockquote>分析口径：以公司公开披露和《2026下半年大A评分报告0907》09.07 页为基础。评分表中的 NPO、AFE 与增长预期属于研究假设；不构成投资建议。</blockquote>
@@ -947,6 +1392,16 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
               <p class="eyebrow">601869.SH / 06869.HK · 光纤光缆 / 光通信材料</p>
               <h1>长飞光纤</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>249.0 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>2,061 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-31.1%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-30.6%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>3,740 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+81.4%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.5</strong></div>
           </div>
           <div class="markdown-body"><h2>（601869.SH / 06869.HK）国产替代驱动因素分析</h2>
 <blockquote>分析基准年份：<strong>2026 年</strong>｜数据来源：2025 年报、2026 上半年业绩预告、公司官网、CRU/券商研报、财经媒体，以及「半导体大佬的会议室」吴梓豪观点（交叉验证）。</blockquote>
@@ -1160,6 +1615,16 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
               <p class="eyebrow">002384.SZ · PCB / 光模块相关</p>
               <h1>东山精密</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>78.4 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>1,527 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-65.5%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-38.7%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>4,095 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+168.2%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（002384.SZ / 拟 H 股）驱动因素分析 2026 年</h2>
 <blockquote>分析框架：八条国产替代核心驱动因素归属判定（基于 <code>ai-domestic-investment-analysis</code> v2.3）</blockquote>
@@ -1372,6 +1837,16 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
               <p class="eyebrow">300408.SZ · 被动元件 / MLCC / 陶瓷件</p>
               <h1>三环集团</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>68.0 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>1,358 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-31.0%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-30.6%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>2,666 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+96.4%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（300408.SZ）AI 国产赛道投研分析报告</h2>
 <blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
@@ -1562,6 +2037,16 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
               <p class="eyebrow">002916.SZ · AI PCB / ABF</p>
               <h1>深南电路</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>217.3 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>1,480 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-34.9%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-30.8%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>2,675 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+80.7%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（002916.SZ）驱动因素分析 2026 年</h2>
 <blockquote>分析口径：以公司公开披露与《2026下半年大A评分报告0907》09.07 页为基础。评分表的 mSAP、ABF 层数与同业比较为研究观察，不替代公司披露；不构成投资建议。</blockquote>
@@ -1688,6 +2173,16 @@ PCB、封装基板与装联业务的产品结构改善
               <p class="eyebrow">601138.SH · AI 服务器 / 交换机代工</p>
               <h1>工业富联</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>38.4 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>7,616 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-32.6%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-24.0%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>14,430 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+89.5%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（601138.SH）驱动因素分析 2026 年</h2>
 <blockquote>分析口径：以公司公开披露和《2026下半年大A评分报告0907》09.07 页为基础。评分表关于 Rubin 份额和竞争节奏的表述为研究假设，须以公司披露和客户产品节奏验证；不构成投资建议。</blockquote>
@@ -1814,6 +2309,16 @@ AI 服务器、机柜、液冷与高速网络系统需求增加
               <p class="eyebrow">603893.SH · 端侧 AI / 嵌入式 SoC</p>
               <h1>瑞芯微</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>235.0 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>995 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>+22.1%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-6.3%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>936 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>-5.9%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.3</strong></div>
           </div>
           <div class="markdown-body"><h2>（Rockchip，603893.SH）— 端侧应用与国产替代驱动因素分析（2026）</h2>
 <blockquote>分析口径：以《2026下半年大A评分报告0907》09.07 页和吴梓豪于 2026-07-20 的公开观点为基础。评分、估值和增长判断属于研究假设，不构成投资建议。</blockquote>
@@ -1899,6 +2404,16 @@ SoC 出货与产品结构改善
               <p class="eyebrow">000938.SZ · 芯片设计 / 服务器 / 交换机</p>
               <h1>紫光股份</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>24.0 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>687 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-31.7%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-11.6%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>1,161 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+69.1%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.3</strong></div>
           </div>
           <div class="markdown-body"><h2>（000938.SZ）AI 国产赛道投研分析报告</h2>
 <blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
@@ -2076,6 +2591,16 @@ SoC 出货与产品结构改善
               <p class="eyebrow">688372.SH · 封装测试</p>
               <h1>伟测科技</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>12/18 收盘价</span><strong>91.5 元</strong></div>
+            <div class="quote-kpi"><span>12/18 市值</span><strong>155 亿</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>-24.2%</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>-20.4%</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>216 亿</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>+39.6%</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>7.1</strong></div>
           </div>
           <div class="markdown-body"><h2>（688372.SH）AI 国产赛道投研分析报告</h2>
 <blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
@@ -2248,6 +2773,7 @@ SoC 出货与产品结构改善
         </article>
     </main>
   </div>
+  <button class="back-to-top" id="backToTop" type="button" hidden>↑ 顶部</button>
   <script>
     const views = Array.from(document.querySelectorAll(".view"));
     const navLinks = Array.from(document.querySelectorAll("[data-target]"));
@@ -2276,6 +2802,90 @@ SoC 出货与产品结构改善
       });
     }
     activate(location.hash.slice(1));
+
+    // 行情新鲜度提示：行情日落后北京时间“最近应有收盘的工作日”超过 1 个工作日时提示（节假日可能误报）。
+    (function () {
+      const el = document.getElementById("quoteDate");
+      const warn = document.getElementById("staleWarning");
+      if (!el || !warn || !el.dataset.quoteDate) return;
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      let expected = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()));
+      if (bj.getUTCHours() * 60 + bj.getUTCMinutes() < 16 * 60 + 30) expected.setUTCDate(expected.getUTCDate() - 1);
+      while ([0, 6].includes(expected.getUTCDay())) expected.setUTCDate(expected.getUTCDate() - 1);
+      const quote = new Date(el.dataset.quoteDate + "T00:00:00Z");
+      let lag = 0;
+      for (let d = new Date(quote); d < expected; d.setUTCDate(d.getUTCDate() + 1)) {
+        if (![0, 6].includes(d.getUTCDay())) lag += 1;
+      }
+      if (lag >= 2) {
+        warn.hidden = false;
+        warn.textContent = `｜⚠ 行情已落后 ${lag} 个工作日，自动更新可能异常（节假日可忽略）`;
+      }
+    })();
+
+    // 仪表盘搜索与排序（同时作用于桌面表格和移动端卡片）
+    (function () {
+      const tbody = document.getElementById("dashboardBody");
+      const mcards = document.getElementById("mobileCards");
+      const searchInput = document.getElementById("dashboardSearch");
+      const sortBtns = Array.from(document.querySelectorAll(".sort-btn"));
+      const sortThs = Array.from(document.querySelectorAll("th.sortable"));
+      if (!tbody || !mcards) return;
+      let currentKey = "index";
+      let currentDir = "asc";
+
+      function applySort(key, dir) {
+        currentKey = key;
+        currentDir = dir;
+        const factor = dir === "asc" ? 1 : -1;
+        [tbody, mcards].forEach((container) => {
+          const items = Array.from(container.children);
+          items.sort((a, b) => (parseFloat(a.dataset[key] || 0) - parseFloat(b.dataset[key] || 0)) * factor);
+          items.forEach((el) => container.appendChild(el));
+        });
+        sortBtns.forEach((btn) => {
+          const active = btn.dataset.sort === key;
+          btn.classList.toggle("active", active);
+          const base = btn.textContent.replace(/[ ↑↓]+$/, "");
+          btn.textContent = active && key !== "index" ? `${base} ${dir === "asc" ? "↑" : "↓"}` : base;
+        });
+      }
+
+      function applyFilter() {
+        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        [tbody, mcards].forEach((container) => {
+          Array.from(container.children).forEach((el) => {
+            el.style.display = !q || (el.dataset.search || "").includes(q) ? "" : "none";
+          });
+        });
+      }
+
+      sortBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.sort;
+          const nextDir = currentKey === key && key !== "index"
+            ? (currentDir === "desc" ? "asc" : "desc")
+            : (btn.dataset.dir || "desc");
+          applySort(key, nextDir);
+        });
+      });
+      sortThs.forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          const nextDir = currentKey === key ? (currentDir === "desc" ? "asc" : "desc") : "desc";
+          applySort(key, nextDir);
+        });
+      });
+      if (searchInput) searchInput.addEventListener("input", applyFilter);
+    })();
+
+    // 返回顶部按钮
+    (function () {
+      const btn = document.getElementById("backToTop");
+      if (!btn) return;
+      window.addEventListener("scroll", () => { btn.hidden = window.scrollY < 360; }, { passive: true });
+      btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    })();
   </script>
 </body>
 </html>

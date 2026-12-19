@@ -2,13 +2,22 @@ name: Update A-share market data
 
 on:
   schedule:
-    # 22:00 Asia/Shanghai = 14:00 UTC, Mon-Fri. A-share closes 15:00 CST and
-    # quotes settle well before 22:00, so no in-job waiting is needed.
-    - cron: "0 14 * * 1-5"
+    # GitHub 的 schedule 在高峰期会延迟数小时甚至丢弃，因此收盘后安排多个时段
+    # （避开整点），脚本是幂等的：已有当日收盘价就跳过，盘中触发也会跳过。
+    # 北京时间（UTC+8）15:47 / 16:53 / 18:23 / 20:13 / 22:17，周一至周五。
+    - cron: "47 7 * * 1-5"
+    - cron: "53 8 * * 1-5"
+    - cron: "23 10 * * 1-5"
+    - cron: "13 12 * * 1-5"
+    - cron: "17 14 * * 1-5"
+    # 次日开盘前补抓（北京时间周二至周六 08:37），只会写入上一交易日的收盘价。
+    - cron: "37 0 * * 2-6"
   workflow_dispatch:
-
-permissions:
-  contents: write
+    inputs:
+      force:
+        description: "即使已有当日收盘价也强制重新抓取"
+        type: boolean
+        default: false
 
 concurrency:
   group: update-a-share-market
@@ -17,20 +26,30 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
     env:
       TZ: Asia/Shanghai
       TRACKER_PROJECT_DIR: ${{ github.workspace }}
-      # A normal scheduled refresh is idempotent; manual dispatch may force a rerun.
-      FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      FORCE_UPDATE: ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '1' || '' }}
 
     steps:
-      - name: Checkout
+      - name: Checkout latest branch head
         uses: actions/checkout@v4
+        with:
+          # schedule 事件的 github.sha 是触发时刻的提交；延迟运行时可能已过时，
+          # 因此显式检出分支最新提交，避免基于旧数据计算后推送失败。
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
@@ -41,58 +60,73 @@ jobs:
       - name: Validate update
         run: |
           if [ -f SKIP_REASON.txt ]; then
-            echo "今日跳过更新：$(cat SKIP_REASON.txt)"
+            echo "本次跳过更新：$(cat SKIP_REASON.txt)"
             exit 0
           fi
           python - <<'PY'
           import datetime as _dt
-          import json, os, sys
-          try:
-              from zoneinfo import ZoneInfo
-              SH = ZoneInfo("Asia/Shanghai")
-          except Exception:
-              SH = None
-          today = _dt.datetime.now(SH).date() if SH else _dt.datetime.now().date()
-          p = "market-data.json"
-          if not os.path.exists(p):
-              print("market-data.json 缺失"); sys.exit(1)
-          d = json.load(open(p, encoding="utf-8"))
+          import json, os, sys, runpy
+          from zoneinfo import ZoneInfo
+          now = _dt.datetime.now(ZoneInfo("Asia/Shanghai"))
+          today = now.date()
+          d = json.load(open("market-data.json", encoding="utf-8"))
           quotes = d.get("quotes", {})
-          # Keep validation aligned with the same company list used by the
-          # updater, rather than a stale hard-coded quote count.
-          import runpy
           updater = runpy.run_path("更新A股行情.py")
           expected_codes = {item["code"] for item in updater["COMPANIES"]}
-          actual_codes = set(quotes)
-          if actual_codes != expected_codes:
-              print(
-                  "公司代码异常: "
-                  f"expected={sorted(expected_codes)}, actual={sorted(actual_codes)}"
-              )
-              sys.exit(1)
+          if set(quotes) != expected_codes:
+              print(f"公司代码异常: expected={sorted(expected_codes)}, actual={sorted(quotes)}"); sys.exit(1)
           quote_dates = set()
           for code, q in quotes.items():
-              qt = (q.get("quote_time") or "")[:10]
-              quote_dates.add(qt)
-              if q.get("price") is None or q.get("market_cap_yi") is None:
-                  print(f"{q.get('name')} 价格/市值缺失"); sys.exit(1)
+              qt = q.get("quote_time") or ""
+              quote_dates.add(qt[:10])
+              if not (q.get("price") or 0) > 0 or not (q.get("market_cap_yi") or 0) > 0:
+                  print(f"{q.get('name')} 价格/市值缺失或非正"); sys.exit(1)
+              if not updater["is_settled_quote"](qt, now):
+                  print(f"{q.get('name')} 行情时间 {qt} 不是收盘价"); sys.exit(1)
+              if q.get("eastmoney_check") == "review" or q.get("sina_check") == "review":
+                  print(f"::warning::{q.get('name')} 双源校验差异需复核")
           if len(quote_dates) != 1:
               print(f"行情日期不一致: {sorted(quote_dates)}"); sys.exit(1)
           quote_date = _dt.date.fromisoformat(next(iter(quote_dates)))
           age_days = (today - quote_date).days
           if age_days < 0 or age_days > 10:
-              print(f"行情日期异常: quote_date={quote_date}, today={today}, age_days={age_days}"); sys.exit(1)
-          print(f"校验通过：{len(quotes)} 家公司行情日期一致，quote_date={quote_date}。")
+              print(f"行情日期异常: quote_date={quote_date}, today={today}"); sys.exit(1)
+          print(f"校验通过：{len(quotes)} 家公司收盘价，quote_date={quote_date}。")
           PY
 
-      - name: Commit changes
+      - name: Commit and push
+        id: commit
         run: |
+          rm -f SKIP_REASON.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "market-data.json" "weekly-observations.json" "行情更新日志.txt" "2026 H2 吴梓豪A股公司追踪 2026.7.html" "index.html"
           if git diff --cached --quiet; then
             echo "No market data changes to commit."
-          else
-            git commit -m "Update A-share market data"
-            git push
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          git commit -m "Update A-share market data"
+          # 若期间有人（如 WorkBuddy 兜底）推送过，先变基再推送，最多重试 3 次。
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+  # 用 GITHUB_TOKEN 推送的提交不会触发 pages.yml 的 push 事件，
+  # 这曾导致仓库数据已更新而公开网页一直停留在旧数据。这里在有新提交时直接部署。
+  deploy-pages:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}

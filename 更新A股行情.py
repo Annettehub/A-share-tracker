@@ -198,20 +198,44 @@ def retry(fn, attempts: int = 3):
     raise last_error
 
 
-def latest_saved_quote_date() -> str | None:
+# A 股 15:00 收盘；科创板盘后固定价格交易到 15:30，腾讯接口收盘后的 quote_time
+# 通常落在 15:00~16:15。quote_time 早于 15:00 且日期为今天 = 盘中价。
+MARKET_CLOSE_HMS = "15:00:00"
+
+
+def is_settled_quote(quote_time: str, now: datetime | None = None) -> bool:
+    """收盘价判定：行情日期早于今天（北京时间），或行情时间已过 15:00。"""
+    if not quote_time or len(quote_time) < 19:
+        return False
+    now = now or now_shanghai()
+    quote_date, quote_hms = quote_time[:10], quote_time[11:19]
+    if quote_date < now.strftime("%Y-%m-%d"):
+        return True
+    return quote_hms >= MARKET_CLOSE_HMS
+
+
+def saved_quotes_settled_for(target_date: str) -> bool:
+    """已保存的行情是否已是 target_date 的收盘价（全部公司、日期一致、均为收盘后时间）。
+
+    旧逻辑只比较日期：若某次延迟触发在盘中写入了当天的盘中价，后续所有运行都会
+    因“日期已是今天”而跳过，导致当天收盘价永远补不上。这里同时要求时间已过收盘。
+    """
     if not MARKET_DATA.exists():
-        return None
+        return False
     try:
         data = json.loads(MARKET_DATA.read_text(encoding="utf-8"))
     except Exception:
-        return None
+        return False
     quotes = data.get("quotes", {})
-    if not quotes:
-        return None
-    dates = [q.get("quote_time", "")[:10] for q in quotes.values() if q.get("quote_time")]
-    if not dates:
-        return None
-    return max(dates)
+    if set(quotes) != {item["code"] for item in COMPANIES}:
+        return False
+    for quote in quotes.values():
+        quote_time = quote.get("quote_time") or ""
+        if quote_time[:10] != target_date:
+            return False
+        if quote_time[11:19] < MARKET_CLOSE_HMS:
+            return False
+    return True
 
 
 def fetch_latest_market_probe(s: requests.Session) -> dict:
@@ -224,8 +248,20 @@ def main() -> None:
     s = session()
     probe_quote = fetch_latest_market_probe(s)
     target_quote_date = probe_quote["quote_time"][:10]
+    allow_intraday = os.environ.get("ALLOW_INTRADAY") == "1"
 
-    if os.environ.get("FORCE_UPDATE") != "1" and latest_saved_quote_date() == target_quote_date:
+    # 盘中保护：GitHub Actions 的 schedule 经常延迟数小时，可能落在次日盘中。
+    # 盘中价不是收盘价，写入后会被网页标成“收盘价”，因此默认不写。
+    if not allow_intraday and not is_settled_quote(probe_quote["quote_time"]):
+        reason = (
+            f"当前为盘中（探针行情时间 {probe_quote['quote_time']}），不写入盘中价，"
+            "等待收盘后的下一次运行。"
+        )
+        SKIP_REASON.write_text(reason, encoding="utf-8")
+        print(reason)
+        return
+
+    if os.environ.get("FORCE_UPDATE") != "1" and saved_quotes_settled_for(target_quote_date):
         SKIP_REASON.write_text(f"最新交易日行情已更新（{target_quote_date}），跳过。", encoding="utf-8")
         print(f"最新交易日行情已更新（{target_quote_date}），跳过。")
         return
@@ -276,6 +312,10 @@ def main() -> None:
     for code, q in quotes.items():
         if q.get("price") is None or q.get("market_cap_yi") is None:
             raise SystemExit(f"{q.get('name')}：价格或市值缺失，终止更新")
+        if not q["price"] > 0 or not q["market_cap_yi"] > 0:
+            raise SystemExit(f"{q.get('name')}：价格或市值非正数，终止更新")
+        if not allow_intraday and not is_settled_quote(q.get("quote_time", "")):
+            raise SystemExit(f"{q.get('name')}：行情时间 {q.get('quote_time')} 不是收盘价，终止更新")
 
     validation = "双源可用时要求总市值差异不超过 0.2%；校验源不可用时保留主源并提示。"
     if checks:

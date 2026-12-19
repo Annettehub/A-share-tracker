@@ -78,6 +78,35 @@ def format_source_note(value: object, recommendation_score: object) -> str:
     return f"本期推荐指数：{float(recommendation_score):.1f}<br>{updates}"
 
 
+def summarize_validation(market_data: dict) -> str:
+    """按每只标的的校验字段汇总，而不是对 validation 长文本做关键词匹配。
+
+    旧实现匹配“校验源不可用”，但该短语属于固定说明文字、每次都会出现，
+    导致页面永远显示“东方财富暂未返回”。
+    """
+    quotes = list((market_data.get("quotes") or {}).values())
+    if not quotes:
+        return "无行情数据"
+    em = [q.get("eastmoney_check") for q in quotes]
+    sina = [q.get("sina_check") for q in quotes]
+    if "review" in em or "review" in sina:
+        return "双源差异需复核"
+    missing = sum(1 for value in em if value != "pass")
+    if missing == len(quotes):
+        return "东方财富暂未返回，已保留主源数据"
+    if missing:
+        return f"双源校验通过（{missing} 家东方财富未返回）"
+    return "双源校验通过"
+
+
+def quote_date_iso(companies: list[dict]) -> str:
+    for company in companies:
+        quote_time = company.get("quote_time")
+        if quote_time and len(quote_time) >= 10:
+            return quote_time[:10]
+    return ""
+
+
 def quote_day_label(companies: list[dict]) -> str:
     for company in companies:
         quote_time = company.get("quote_time")
@@ -204,6 +233,7 @@ body {
   letter-spacing: 0;
 }
 a { color: inherit; text-decoration: none; }
+.stale-warning { color: #b4232a; font-weight: 600; }
 .app { min-height: 100vh; display: grid; grid-template-columns: 286px minmax(0, 1fr); }
 .sidebar {
   position: sticky; top: 0; height: 100vh; padding: 22px 18px; overflow: auto;
@@ -251,6 +281,40 @@ th.baseline, td.baseline { background: var(--baseline); }
 #dashboard .metric-cell { width: 92px; }
 #dashboard .source-note-cell { width: 460px; }
 #dashboard .table-wrap > table th, #dashboard .table-wrap > table td { vertical-align: middle; }
+/* 横向滚动时固定公司列，避免看不出数据属于哪一行。 */
+#dashboard .table-wrap > table th:first-child, #dashboard .table-wrap > table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--line); }
+#dashboard .table-wrap > table th:first-child { background: #e7efed; z-index: 2; }
+.scroll-hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.dashboard-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+.dashboard-search { flex: 1 1 220px; max-width: 320px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 13px; color: var(--ink); background: #fff; }
+.dashboard-search:focus { outline: 2px solid rgba(13,111,104,.22); border-color: var(--teal); }
+.sort-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sort-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.sort-btn { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.sort-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
+.sort-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: #dce8e5; }
+.metric-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
+.quote-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf9; }
+.quote-kpi span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.quote-kpi strong { font-size: 16px; color: var(--ink); }
+.back-link { display: inline-block; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--teal-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.back-link:hover { border-color: var(--teal); background: #eaf4f2; }
+.back-to-top { position: fixed; right: 20px; bottom: 22px; z-index: 10; padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(16,36,38,.92); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(16,36,38,.22); }
+.back-to-top[hidden] { display: none; }
+.mobile-cards { display: none; }
+.m-card { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: grid; gap: 10px; }
+.m-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.m-card-head a { color: var(--teal-dark); font-size: 17px; font-weight: 800; }
+.m-card-head small { color: var(--muted); font-size: 12px; }
+.m-card-track { color: var(--muted); font-size: 12px; margin-top: -6px; }
+.m-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.m-kpi { padding: 8px; border-radius: 6px; background: #f7f9f8; border: 1px solid #e6ecea; }
+.m-kpi span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+.m-kpi strong { font-size: 14px; color: var(--ink); }
+.m-card details { border-top: 1px dashed var(--line); padding-top: 8px; font-size: 12px; color: #2d3e42; line-height: 1.6; }
+.m-card summary { cursor: pointer; color: var(--teal-dark); font-weight: 700; }
 th.metric-cell, td.metric-cell { text-align: center; vertical-align: middle; }
 th.metric-cell { line-height: 1.25; word-break: keep-all; }
 .rank-badge { display: inline-block; min-width: 68px; padding: 4px 8px; border-radius: 5px; font-weight: 800; text-align: center; line-height: 1.25; }
@@ -318,8 +382,9 @@ td span { color: var(--muted); font-size: 12px; }
   h2 { font-size: 21px; }
   .hero-metrics, .weekly, .company-grid { grid-template-columns: 1fr; }
   .section-head, .article-head { display: grid; }
-  table { min-width: 1290px; }
-  .markdown-body table { min-width: 680px; }
+  #dashboard .table-wrap, #dashboard .scroll-hint { display: none; }
+  .mobile-cards { display: grid; gap: 12px; }
+  .markdown-body table { min-width: 0; width: 100%; }
 }
 """
 
@@ -330,17 +395,14 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     quote_day = quote_day_label(dashboard_companies)
     market_note = "当前市值暂等于起点市值。接入行情快照后，这里会显示抓取时间、来源与校验结果。"
     if market_data:
-        validation_text = str(market_data.get("validation", ""))
-        if "校验未返回" in validation_text or "校验源不可用" in validation_text:
-            compact_validation = "东方财富暂未返回，已保留主源数据"
-        elif "差异" in validation_text:
-            compact_validation = "双源差异需复核"
-        else:
-            compact_validation = "双源校验通过"
+        compact_validation = summarize_validation(market_data)
         market_note = (
-            f"行情快照：{html.escape(market_data.get('updated_at', ''))}｜"
+            f"行情日：<strong id=\"quoteDate\" data-quote-date=\"{html.escape(quote_date_iso(dashboard_companies))}\">"
+            f"{html.escape(quote_date_iso(dashboard_companies))}</strong>｜"
+            f"快照生成：{html.escape(market_data.get('updated_at', ''))}｜"
             f"主源：腾讯行情｜"
             f"校验：{compact_validation}"
+            f'<span class="stale-warning" id="staleWarning" hidden></span>'
         )
     nav_main = "\n".join(
         [
@@ -379,9 +441,27 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         """.strip()
         for c in companies
     )
+    def drawdown_cell(c: dict) -> str:
+        badge = ranked_metric(c.get("drawdown_from_recent_high", "-"), "down", c.get("drawdown_rank"))
+        hi = c.get("recent_high_price")
+        hi_date = c.get("recent_high_date", "")
+        if hi:
+            tip = html.escape(f"近 2 个月日线最高价 {hi:.2f} 元（{hi_date}）")
+            short_date = hi_date[5:].replace("-", "/") if len(hi_date) >= 10 else ""
+            sub = f'<small class="metric-sub" title="{tip}">高点 {hi:.1f}{" · " + short_date if short_date else ""}</small>'
+            return f'<div title="{tip}">{badge}{sub}</div>'
+        return badge
+
     rows = "\n".join(
         f"""
-        <tr>
+        <tr data-index="{idx}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
+            data-price="{float(c.get('current_price', c['start_price'])):.4f}"
+            data-cap="{float(c['current_market_cap']):.4f}"
+            data-change="{pct_number(c.get('change_from_start')) or 0:.4f}"
+            data-drawdown="{pct_number(c.get('drawdown_from_recent_high')) or 0:.4f}"
+            data-targetcap="{float(c['year_end_market_cap']):.4f}"
+            data-space="{pct_number(c.get('space')) or 0:.4f}"
+            data-score="{float(c.get('recommendation_score', 0)):.2f}">
           <td>{dashboard_company_cell(c)}</td>
           <td>{c['track']}</td>
           <td class="baseline metric-cell">{price(c['start_price'])}</td>
@@ -389,13 +469,44 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <td class="metric-cell">{price(c.get('current_price', c['start_price']))}</td>
           <td class="metric-cell">{cap(c['current_market_cap'])}</td>
           <td class="metric-cell">{c['change_from_start']}</td>
-          <td class="metric-cell">{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</td>
+          <td class="metric-cell">{drawdown_cell(c)}</td>
           <td class="metric-cell">{cap(c['year_end_market_cap'])}</td>
           <td class="metric-cell">{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</td>
           <td class="source-note-cell">{format_source_note(c['source_note'], c['recommendation_score'])}</td>
         </tr>
         """.strip()
-        for c in dashboard_companies
+        for idx, c in enumerate(dashboard_companies)
+    )
+    mobile_cards = "\n".join(
+        f"""
+        <div class="m-card" data-index="{idx}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
+             data-price="{float(c.get('current_price', c['start_price'])):.4f}"
+             data-cap="{float(c['current_market_cap']):.4f}"
+             data-change="{pct_number(c.get('change_from_start')) or 0:.4f}"
+             data-drawdown="{pct_number(c.get('drawdown_from_recent_high')) or 0:.4f}"
+             data-targetcap="{float(c['year_end_market_cap']):.4f}"
+             data-space="{pct_number(c.get('space')) or 0:.4f}"
+             data-score="{float(c.get('recommendation_score', 0)):.2f}">
+          <div class="m-card-head">
+            <a href="#{c['id']}" data-target="{c['id']}">{html.escape(c['name'])}</a>
+            <small>{html.escape(c['code'])} · 推荐 {float(c['recommendation_score']):.1f}</small>
+          </div>
+          <div class="m-card-track">{html.escape(c['track'])}</div>
+          <div class="m-card-grid">
+            <div class="m-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
+            <div class="m-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
+            <div class="m-kpi"><span>距 07/17</span><strong>{html.escape(c['change_from_start'])}</strong></div>
+            <div class="m-kpi"><span>距 2 月高点</span><strong>{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</strong></div>
+            <div class="m-kpi"><span>26 年底合理</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
+            <div class="m-kpi"><span>至年底空间</span><strong>{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</strong></div>
+          </div>
+          <details>
+            <summary>查看研报摘录（07/17 起点 {price(c['start_price'])} 元 / {cap(c['start_market_cap'])}）</summary>
+            <div style="margin-top:6px;">{format_source_note(c['source_note'], c['recommendation_score'])}</div>
+          </details>
+        </div>
+        """.strip()
+        for idx, c in enumerate(dashboard_companies)
     )
     company_views = "\n".join(
         f"""
@@ -405,6 +516,16 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <p class="eyebrow">{c['code']} · {c['track']}</p>
               <h1>{c['name']}</h1>
             </div>
+            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+          </div>
+          <div class="quote-strip">
+            <div class="quote-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
+            <div class="quote-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
+            <div class="quote-kpi"><span>距 07/17 变化</span><strong>{html.escape(c['change_from_start'])}</strong></div>
+            <div class="quote-kpi"><span>距近 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
+            <div class="quote-kpi"><span>26 年底合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
+            <div class="quote-kpi"><span>目前至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
+            <div class="quote-kpi"><span>本期推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
           </div>
           <div class="markdown-body">{c['content']}</div>
         </article>
@@ -417,6 +538,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{SITE_TITLE}</title>
+  <meta name="description" content="个人研究用 A 股公司跟踪：公司池市值仪表盘与驱动因素研读，不构成投资建议。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d6f68'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>{base_css()}</style>
 </head>
 <body>
@@ -439,7 +562,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     <aside class="sidebar">
       <div class="brand">
         <strong>{SITE_TITLE}</strong>
-        <span>单文件内容切换版 · 本地静态原型</span>
+        <span>个人研究跟踪 · 工作日收盘自动更新</span>
       </div>
       {nav_main}
       <div class="nav-section-title">公司资料</div>
@@ -451,11 +574,12 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <div>
             <p class="eyebrow">README · 研究说明</p>
             <h1>{SITE_TITLE}</h1>
-            <p>本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股投资建议图片为原始观察池，并接入 8 篇已经完成的个人研读资料。页面用途是长期理解公司、跟踪产业变化与记录市值相对起点的变化，不构成买卖建议。</p>
+            <p>本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股投资建议图片为原始观察池，并接入 {len(companies)} 家公司的个人研读资料。页面用途是长期理解公司、跟踪产业变化与记录市值相对起点的变化，不构成买卖建议。</p>
           </div>
           <div class="hero-metrics">
             <div class="metric"><span>已接入资料</span><strong>{len(companies)} 家公司</strong></div>
-            <div class="metric"><span>更新节奏</span><strong>工作日行情</strong></div>
+            <div class="metric"><span>最新行情日</span><strong>{html.escape(quote_date_iso(dashboard_companies) or '待更新')}</strong></div>
+            <div class="metric"><span>更新节奏</span><strong>工作日收盘</strong></div>
             <div class="metric"><span>页面结构</span><strong>单文件切换</strong></div>
           </div>
         </header>
@@ -463,7 +587,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <div class="section-head">
             <div>
               <p class="eyebrow">Market Structure</p>
-              <h2>AI 市场中的的资金机制观察</h2>
+              <h2>AI 市场中的资金机制观察</h2>
               <p>当前 AI 驱动的牛市并非纯粹由基本面支撑，而是由动量交易（Momentum Trading）自我强化机制推动。当市场上涨过度集中于少数龙头（如美股“七姐妹”、韩国三星/海力士）时，一旦基本面出现裂缝，动量反转将触发<strong>连锁式去杠杆</strong>，导致踩踏式下跌。韩国市场因结构更脆弱，风险高于美国。</p>
               <p>每一轮大行情都需要一个真实的基本面方向。没有 AI 产业趋势，就不会有最早的一批买家；没有利润和资本开支的兑现，趋势也不可能维持这么久。牛市里，基本面负责点火，资金结构决定火势。消息制造第一批买家，业绩排名、基准压力和产品规则制造后面的买家。下跌时也是一样：消息制造第一批卖家，趋势、波动率、融资和赎回制造后面的卖家。所以动量把牛市推高后，也必然会把下跌变成踩踏，这是机制决定的。</p>
               <p>虽然吴梓豪大佬的逻辑扎实，AI 依然是未来，但股市里的 AI，需要一百分的谨慎。</p>
@@ -487,36 +611,51 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <div>
             <p class="eyebrow">Dashboard</p>
             <h1>公司池市值跟踪仪表盘</h1>
-            <p>所有公司均以 2026-07-17 为起点。灰色列为 07/17 起点数据；行情日收盘价和市值来自本地行情快照，后续每周更新后记录「距起点变化」「距最高点下跌幅度」和「距 2026 年底合理市值空间」。</p>
+            <p>所有公司均以 2026-07-17 为起点。灰色列为 07/17 起点数据；行情日收盘价和市值来自行情快照，每个交易日收盘后自动更新并记录「距起点变化」「距最高点下跌幅度」和「距 2026 年底合理市值空间」。</p>
             <p>{market_note}</p>
           </div>
         </div>
+        <div class="dashboard-controls">
+          <input class="dashboard-search" id="dashboardSearch" type="search" placeholder="筛选公司 / 代码 / 赛道（如 PCB、光通信）...">
+          <div class="sort-group" id="sortGroup">
+            <span class="sort-label">排序：</span>
+            <button class="sort-btn active" type="button" data-sort="index" data-dir="asc">默认</button>
+            <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
+            <button class="sort-btn" type="button" data-sort="space" data-dir="desc">年底空间</button>
+            <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点变化</button>
+            <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
+            <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
+          </div>
+        </div>
+        <p class="scroll-hint">表格较宽，可左右滑动查看全部列（公司列已固定）；点击数字列标题也可切换排序。股价单位：元；市值单位：亿元（A 股口径，长飞光纤取 601869.SH）。</p>
         <div class="table-wrap">
-          <table>
+          <table id="dashboardTable">
             <thead>
               <tr>
                 <th style="width:140px;">公司</th>
                 <th style="width:150px;">强相关方向</th>
                 <th class="baseline metric-cell">07/17<br>股价</th>
                 <th class="baseline metric-cell">07/17<br>市值</th>
-                <th class="metric-cell">{quote_day}<br>收盘价</th>
-                <th class="metric-cell">{quote_day}<br>市值</th>
-                <th class="metric-cell">距起点<br>变化</th>
-                <th class="metric-cell">距最高点<br>下跌幅度</th>
-                <th class="metric-cell">26 年底<br>合理市值</th>
-                <th class="metric-cell">目前至<br>年底空间</th>
-                <th class="source-note-cell">图片说明摘录</th>
+                <th class="metric-cell sortable" data-sort="price">{quote_day}<br>收盘价</th>
+                <th class="metric-cell sortable" data-sort="cap">{quote_day}<br>市值</th>
+                <th class="metric-cell sortable" data-sort="change">距起点<br>变化</th>
+                <th class="metric-cell sortable" data-sort="drawdown">距最高点<br>下跌幅度</th>
+                <th class="metric-cell sortable" data-sort="targetcap">26 年底<br>合理市值</th>
+                <th class="metric-cell sortable" data-sort="space">目前至<br>年底空间</th>
+                <th class="source-note-cell sortable" data-sort="score">图片说明摘录（按推荐指数）</th>
               </tr>
             </thead>
-            <tbody>{rows}</tbody>
+            <tbody id="dashboardBody">{rows}</tbody>
           </table>
         </div>
-        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价直接计算；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议；页面不展示基本面评级、估值高低判断或价格走势图。</p>
+        <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
+        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（括号/副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
       </section>
 
       {company_views}
     </main>
   </div>
+  <button class="back-to-top" id="backToTop" type="button" hidden>↑ 顶部</button>
   <script>
     const views = Array.from(document.querySelectorAll(".view"));
     const navLinks = Array.from(document.querySelectorAll("[data-target]"));
@@ -545,6 +684,90 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       }});
     }}
     activate(location.hash.slice(1));
+
+    // 行情新鲜度提示：行情日落后北京时间“最近应有收盘的工作日”超过 1 个工作日时提示（节假日可能误报）。
+    (function () {{
+      const el = document.getElementById("quoteDate");
+      const warn = document.getElementById("staleWarning");
+      if (!el || !warn || !el.dataset.quoteDate) return;
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      let expected = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()));
+      if (bj.getUTCHours() * 60 + bj.getUTCMinutes() < 16 * 60 + 30) expected.setUTCDate(expected.getUTCDate() - 1);
+      while ([0, 6].includes(expected.getUTCDay())) expected.setUTCDate(expected.getUTCDate() - 1);
+      const quote = new Date(el.dataset.quoteDate + "T00:00:00Z");
+      let lag = 0;
+      for (let d = new Date(quote); d < expected; d.setUTCDate(d.getUTCDate() + 1)) {{
+        if (![0, 6].includes(d.getUTCDay())) lag += 1;
+      }}
+      if (lag >= 2) {{
+        warn.hidden = false;
+        warn.textContent = `｜⚠ 行情已落后 ${{lag}} 个工作日，自动更新可能异常（节假日可忽略）`;
+      }}
+    }})();
+
+    // 仪表盘搜索与排序（同时作用于桌面表格和移动端卡片）
+    (function () {{
+      const tbody = document.getElementById("dashboardBody");
+      const mcards = document.getElementById("mobileCards");
+      const searchInput = document.getElementById("dashboardSearch");
+      const sortBtns = Array.from(document.querySelectorAll(".sort-btn"));
+      const sortThs = Array.from(document.querySelectorAll("th.sortable"));
+      if (!tbody || !mcards) return;
+      let currentKey = "index";
+      let currentDir = "asc";
+
+      function applySort(key, dir) {{
+        currentKey = key;
+        currentDir = dir;
+        const factor = dir === "asc" ? 1 : -1;
+        [tbody, mcards].forEach((container) => {{
+          const items = Array.from(container.children);
+          items.sort((a, b) => (parseFloat(a.dataset[key] || 0) - parseFloat(b.dataset[key] || 0)) * factor);
+          items.forEach((el) => container.appendChild(el));
+        }});
+        sortBtns.forEach((btn) => {{
+          const active = btn.dataset.sort === key;
+          btn.classList.toggle("active", active);
+          const base = btn.textContent.replace(/[ ↑↓]+$/, "");
+          btn.textContent = active && key !== "index" ? `${{base}} ${{dir === "asc" ? "↑" : "↓"}}` : base;
+        }});
+      }}
+
+      function applyFilter() {{
+        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        [tbody, mcards].forEach((container) => {{
+          Array.from(container.children).forEach((el) => {{
+            el.style.display = !q || (el.dataset.search || "").includes(q) ? "" : "none";
+          }});
+        }});
+      }}
+
+      sortBtns.forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          const key = btn.dataset.sort;
+          const nextDir = currentKey === key && key !== "index"
+            ? (currentDir === "desc" ? "asc" : "desc")
+            : (btn.dataset.dir || "desc");
+          applySort(key, nextDir);
+        }});
+      }});
+      sortThs.forEach((th) => {{
+        th.addEventListener("click", () => {{
+          const key = th.dataset.sort;
+          const nextDir = currentKey === key ? (currentDir === "desc" ? "asc" : "desc") : "desc";
+          applySort(key, nextDir);
+        }});
+      }});
+      if (searchInput) searchInput.addEventListener("input", applyFilter);
+    }})();
+
+    // 返回顶部按钮
+    (function () {{
+      const btn = document.getElementById("backToTop");
+      if (!btn) return;
+      window.addEventListener("scroll", () => {{ btn.hidden = window.scrollY < 360; }}, {{ passive: true }});
+      btn.addEventListener("click", () => window.scrollTo({{ top: 0, behavior: "smooth" }}));
+    }})();
   </script>
 </body>
 </html>
