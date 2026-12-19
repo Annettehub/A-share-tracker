@@ -94,6 +94,12 @@ th.baseline, td.baseline { background: var(--baseline); }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { background: #dce8e5; }
 .metric-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
+.excerpt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.excerpt-head strong { color: var(--ink); font-size: 13px; }
+.excerpt-date-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #edf2f0; color: #475a5e; font-size: 11px; font-weight: 600; }
+.excerpt-line { margin-top: 5px; line-height: 1.55; }
+.ver-tag { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 4px; background: #eef1f3; color: #3d4f54; font-size: 11px; font-weight: 700; vertical-align: baseline; }
+.ver-tag.ver-latest { background: #e3f1ee; color: #084d49; }
 .quote-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf9; }
 .quote-kpi span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .quote-kpi strong { font-size: 16px; color: var(--ink); }
@@ -395,7 +401,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 118.50 元（2026-10-21）"><span class="rank-badge rank-down-3">-31.1%</span><small class="metric-sub" title="近 2 个月日线最高价 118.50 元（2026-10-21）">高点 118.5 · 10/21</small></div></td>
           <td class="metric-cell">2,795 亿</td>
           <td class="metric-cell">+77.0%</td>
-          <td class="source-note-cell">本期推荐指数：7.7<br>一更：27 年增幅会高于 26 年为原图观察要点。<br>二更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。<br>三更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.7</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>27 年增幅会高于 26 年为原图观察要点。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</div></td>
         </tr>
 <tr data-index="1" data-search="生益科技 600183.sh 覆铜板 / 高端 ccl"
             data-price="65.4300"
@@ -415,7 +421,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 124.18 元（2026-10-21）"><span class="rank-badge rank-down-1">-47.3%</span><small class="metric-sub" title="近 2 个月日线最高价 124.18 元（2026-10-21）">高点 124.2 · 10/21</small></div></td>
           <td class="metric-cell">3,905 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-2">+145.7%</span></td>
-          <td class="source-note-cell">本期推荐指数：7.6<br>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.6</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</div></td>
         </tr>
 <tr data-index="2" data-search="思瑞浦 688536.sh 模拟芯片 / pmic"
             data-price="225.0100"
@@ -435,7 +441,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 298.88 元（2026-10-28）">-24.7%<small class="metric-sub" title="近 2 个月日线最高价 298.88 元（2026-10-28）">高点 298.9 · 10/28</small></div></td>
           <td class="metric-cell">495 亿</td>
           <td class="metric-cell">+59.3%</td>
-          <td class="source-note-cell">本期推荐指数：7.5<br>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.5</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</div></td>
         </tr>
 <tr data-index="3" data-search="长飞光纤 601869.sh / 06869.hk 光纤光缆 / 光通信材料"
             data-price="249.0000"
@@ -455,7 +461,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 358.94 元（2026-10-21）">-30.6%<small class="metric-sub" title="近 2 个月日线最高价 358.94 元（2026-10-21）">高点 358.9 · 10/21</small></div></td>
           <td class="metric-cell">3,740 亿</td>
           <td class="metric-cell">+81.4%</td>
-          <td class="source-note-cell">本期推荐指数：7.5<br>一更：27 年利润超百亿为核心观察点，PE 区间来自原图。<br>二更：业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。<br>三更：业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.5</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>27 年利润超百亿为核心观察点，PE 区间来自原图。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</div></td>
         </tr>
 <tr data-index="4" data-search="东山精密 002384.sz pcb / 光模块相关"
             data-price="78.4200"
@@ -475,7 +481,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 127.86 元（2026-10-21）"><span class="rank-badge rank-down-2">-38.7%</span><small class="metric-sub" title="近 2 个月日线最高价 127.86 元（2026-10-21）">高点 127.9 · 10/21</small></div></td>
           <td class="metric-cell">4,095 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-1">+168.2%</span></td>
-          <td class="source-note-cell">本期推荐指数：7.4<br>一更：索尔思已占业务大头，估值相对合理为原图表述。<br>二更：低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。<br>三更：低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>索尔思已占业务大头，估值相对合理为原图表述。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</div></td>
         </tr>
 <tr data-index="5" data-search="三环集团 300408.sz 被动元件 / mlcc / 陶瓷件"
             data-price="68.0000"
@@ -495,7 +501,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 98.00 元（2026-10-19）">-30.6%<small class="metric-sub" title="近 2 个月日线最高价 98.00 元（2026-10-19）">高点 98.0 · 10/19</small></div></td>
           <td class="metric-cell">2,666 亿</td>
           <td class="metric-cell"><span class="rank-badge rank-up-3">+96.4%</span></td>
-          <td class="source-note-cell">本期推荐指数：7.4<br>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。<br>三更：细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">08 月摘录</span>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</div></td>
         </tr>
 <tr data-index="6" data-search="深南电路 002916.sz ai pcb / abf"
             data-price="217.3400"
@@ -515,7 +521,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 314.23 元（2026-10-21）">-30.8%<small class="metric-sub" title="近 2 个月日线最高价 314.23 元（2026-10-21）">高点 314.2 · 10/21</small></div></td>
           <td class="metric-cell">2,675 亿</td>
           <td class="metric-cell">+80.7%</td>
-          <td class="source-note-cell">本期推荐指数：7.4<br>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</div></td>
         </tr>
 <tr data-index="7" data-search="工业富联 601138.sh ai 服务器 / 交换机代工"
             data-price="38.3800"
@@ -535,7 +541,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 50.48 元（2026-10-21）">-24.0%<small class="metric-sub" title="近 2 个月日线最高价 50.48 元（2026-10-21）">高点 50.5 · 10/21</small></div></td>
           <td class="metric-cell">14,430 亿</td>
           <td class="metric-cell">+89.5%</td>
-          <td class="source-note-cell">本期推荐指数：7.4<br>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</div></td>
         </tr>
 <tr data-index="8" data-search="瑞芯微 603893.sh 端侧 ai / 嵌入式 soc"
             data-price="235.0400"
@@ -555,7 +561,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 250.95 元（2026-12-18）">-6.3%<small class="metric-sub" title="近 2 个月日线最高价 250.95 元（2026-12-18）">高点 250.9 · 12/18</small></div></td>
           <td class="metric-cell">936 亿</td>
           <td class="metric-cell">-5.9%</td>
-          <td class="source-note-cell">本期推荐指数：7.3<br>三更：国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.3</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</div></td>
         </tr>
 <tr data-index="9" data-search="紫光股份 000938.sz 芯片设计 / 服务器 / 交换机"
             data-price="24.0100"
@@ -575,7 +581,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 27.15 元（2026-12-04）">-11.6%<small class="metric-sub" title="近 2 个月日线最高价 27.15 元（2026-12-04）">高点 27.1 · 12/04</small></div></td>
           <td class="metric-cell">1,161 亿</td>
           <td class="metric-cell">+69.1%</td>
-          <td class="source-note-cell">本期推荐指数：7.3<br>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。<br>三更：新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.3</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">08 月摘录</span>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</div></td>
         </tr>
 <tr data-index="10" data-search="伟测科技 688372.sh 封装测试"
             data-price="91.4900"
@@ -595,7 +601,7 @@ td span { color: var(--muted); font-size: 12px; }
           <td class="metric-cell"><div title="近 2 个月日线最高价 115.00 元（2026-12-02）">-20.4%<small class="metric-sub" title="近 2 个月日线最高价 115.00 元（2026-12-02）">高点 115.0 · 12/02</small></div></td>
           <td class="metric-cell">216 亿</td>
           <td class="metric-cell">+39.6%</td>
-          <td class="source-note-cell">本期推荐指数：7.1<br>一更：对标台湾京元电，看好国内AI芯片测试，100以下找低位接。<br>三更：对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</td>
+          <td class="source-note-cell"><div class="excerpt-head"><strong>本期推荐指数：7.1</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>对标台湾京元电，看好国内AI芯片测试，100以下找低位接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</div></td>
         </tr></tbody>
           </table>
         </div>
@@ -622,7 +628,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 127.0 元 / 2,459 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.7<br>一更：27 年增幅会高于 26 年为原图观察要点。<br>二更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。<br>三更：M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.7</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>27 年增幅会高于 26 年为原图观察要点。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机全球第一。27年业绩与利润增长会好于胜宏，95以下找低位建仓。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>M9正交背板与Ibiden为全球双Tier1，但kyber可能微幅delay。AI交换机PCB全球第一，超节点将带动增长。27年业绩与利润增长会好于胜宏，8月建议95以下找低位建仓，刚好出现94的最低价格，目前调整为120以下皆可布局。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="1" data-search="生益科技 600183.sh 覆铜板 / 高端 ccl"
@@ -648,7 +654,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 132.3 元 / 3,213 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.6<br>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.6</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>高端CCL国内一哥，通用FR4占业务大头，因全球紧缺通用型也涨价，叠加利润增量，通用型基本盘增量未来会放缓。M8/M9高端产品为后续新增量，高端26将占集团营收22%，子公司生益电子PCB业务高增长，目前占集团收入18%，基数小增长高，专攻高端，小而精，但技术能力与各大巨头有点差距。类ABF膜属于远期题材，不纳入估值预期。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="2" data-search="思瑞浦 688536.sh 模拟芯片 / pmic"
@@ -674,7 +680,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 242.1 元 / 334 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.5<br>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.5</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>信号链模拟赶上光模块大好，1.6T方案跟ADI/TI竞争较难，但有很大市场。PMIC业务稳增。其独立AFE在NPO时代有不小的市场空间，未来两年收入增幅在50%+。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="3" data-search="长飞光纤 601869.sh / 06869.hk 光纤光缆 / 光通信材料"
@@ -700,7 +706,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 361.0 元 / 2,993 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.5<br>一更：27 年利润超百亿为核心观察点，PE 区间来自原图。<br>二更：业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。<br>三更：业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.5</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>27 年利润超百亿为核心观察点，PE 区间来自原图。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>业绩长期高增长，27/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显。29年6.4T CPO成为主流，NRZ为标准，SDM多芯 + G.654.E是长飞优势，将继续保持高增长，260以下可接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>业绩长期高增长，27下半年/28年竞争对手扩产太多竞争加大，业绩高增长但利润承压。S+C+L宽波段以及低串扰有优势，技术领先明显，利润影响将比竞争对手小。29年6.4T CPO成为主流，NRZ为标准，SDM多芯＋G.654.E是长飞优势，将继续保持高增长，8月建议260以下可接，后出现255价格，判断精准，目前弹性空间减少。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="4" data-search="东山精密 002384.sz pcb / 光模块相关"
@@ -726,7 +732,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 241.9 元 / 4,431 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.4<br>一更：索尔思已占业务大头，估值相对合理为原图表述。<br>二更：低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。<br>三更：低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>索尔思已占业务大头，估值相对合理为原图表述。</div><div class="excerpt-line"><span class="ver-tag">08 月二更</span>低估值的光模块 + 高估值的光源概念，索尔思已占业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，让市场归类为LITE或COHR，而非归类为光模块，未来业务增长高，明确的国内AI光互联龙头，170以下找低位接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>低估值的光模块＋高估值的光源概念，索尔思已占东山业务大头，但以光模块为业务增长点，后续必须继续提升光源技术，走LITE或COHR的模式，而非一直以光模块为主，未来三年业务明确增长高，收入年增50%+，行业地位明确的国内AI光互联龙头，8月上一版建议170以下找低位接非常精准，目前建议185以下找买点。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="5" data-search="三环集团 300408.sz 被动元件 / mlcc / 陶瓷件"
@@ -752,7 +758,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 99.0 元 / 1,968 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.4<br>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。<br>三更：细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">08 月摘录</span>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。100以下找低点建仓。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>细分领域突出。第一业务为MLCC(37%)，专攻高压高容大尺寸，受惠AI服务器，高端MLCC由日韩台掌控，三环主攻国内AI服务器。通信器件陶瓷插芯全球第一梯队，真正拳头产品，营收占比29%，受惠AI光通信。半导体陶瓷件占22%也不错。未来稳步高增长，明确度高。8月建议100以下找低点建仓非常精准，目前维持该建议价格。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="6" data-search="深南电路 002916.sz ai pcb / abf"
@@ -778,7 +784,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 334.0 元 / 2,275 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.4<br>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>国内mSAP光模块PCB一哥，仅次于全球第一梯队的欣兴、健鼎、南亚科；国内第一梯队，高于方正、兴森、景旺。ABF出货比兴森大，但以16层下为主；国内ABF出货一哥，兴森走更高阶市场预期高、放量较慢，深南走低层数目前已开始放量。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="7" data-search="工业富联 601138.sh ai 服务器 / 交换机代工"
@@ -804,7 +810,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 56.9 元 / 11,299 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.4<br>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.4</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>鸿海集团AI服务器以及交换机代工主体，Rubin时代份额会持续提升，广达、纬创27年才会进入小批量二供。未来业务稳步高增长，但代工业务PE低，未来靠利润不断往上顶市值，明确度高，可长期持有。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="8" data-search="瑞芯微 603893.sh 端侧 ai / 嵌入式 soc"
@@ -830,7 +836,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 192.0 元 / 815 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.3<br>三更：国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.3</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>国产成熟制程芯片替代是核心基本面，工控、车载、安防与消费电子等应用持续扩大；端侧AI概念与先进制程芯片收入须分开观察。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="9" data-search="紫光股份 000938.sz 芯片设计 / 服务器 / 交换机"
@@ -856,7 +862,7 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 35.1 元 / 1,005 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.3<br>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。<br>三更：新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.3</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">08 月摘录</span>新华三在服务器跟交换机发挥作用，尤其是高速数据中心交换机。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>新华三已占据集团收入近8成，新华三在服务器跟交换机有非常高的增长，高速数据中心交换机在超节点也将有不少贡献。</div></div>
           </details>
         </div>
 <div class="m-card" data-index="10" data-search="伟测科技 688372.sh 封装测试"
@@ -882,10 +888,10 @@ td span { color: var(--muted); font-size: 12px; }
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 120.7 元 / 204 亿）</summary>
-            <div style="margin-top:6px;">本期推荐指数：7.1<br>一更：对标台湾京元电，看好国内AI芯片测试，100以下找低位接。<br>三更：对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</div>
+            <div style="margin-top:6px;"><div class="excerpt-head"><strong>本期推荐指数：7.1</strong><span class="excerpt-date-chip">截至 2026-09-07 观点</span></div><div class="excerpt-line"><span class="ver-tag">07.17 一更</span>对标台湾京元电，看好国内AI芯片测试，100以下找低位接。</div><div class="excerpt-line"><span class="ver-tag ver-latest">09.07 三更</span>对标台湾京元电，未来看好国内AI芯片测试，先进封装领域最优标的，110以下找低位接。</div></div>
           </details>
         </div></div>
-        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（括号/副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
+        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」；右侧摘录中提及的价格区间均为对应日期标签时的历史观点，不代表当前收盘价下的买卖建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
       </section>
 
       <article class="view research-article" id="hudian">
@@ -905,11 +911,9 @@ td span { color: var(--muted); font-size: 12px; }
             <div class="quote-kpi"><span>目前至年底空间</span><strong>+77.0%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.7</strong></div>
           </div>
-          <div class="markdown-body"><h2>（002463.SZ / WUS Printed Circuit）驱动因素分析 2026 年</h2>
-<blockquote>分析框架：八条国产替代核心驱动因素归属判定（基于 <code>ai-domestic-investment-analysis</code> v2.3）</blockquote>
-<blockquote>数据时间基准：2026 年；数据截止：2026-07-18</blockquote>
-<blockquote>数据来源：本地知识库（02-kb 假设库 G1/R1、02-kb/entities/东山精密.md 竞品提及）、吴梓豪知识星球「半导体大佬的会议室」(group_id 88888812815442)、公司 2025 年报/2026 一季报/2026-07-13 半年度业绩预告/2026-07-16 投资者调研、券商研报与财经媒体（富途/证券时报/格隆汇/雪球/财联社/金融界等）</blockquote>
-<blockquote>纯研究分析，不含投资建议。</blockquote>
+          <div class="markdown-body"><h2>（002463.SZ）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-07-18 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年报、2026 一季报、2026-07-13 半年度业绩预告、2026-07-16 投资者调研、吴梓豪「半导体大佬的会议室」观点及公开券商研报/财经媒体。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>沪电股份是 <strong>AI 服务器与高速通信高端 PCB（印制电路板）制造商</strong>，本质是<strong>上游基础电子元器件/结构件的原厂（Fab 型制造）</strong>，处于 AI 算力硬件产业链最上游的&quot;基础传输与承载介质&quot;层。与胜宏科技偏重 HDI/算力卡不同，沪电的核心卡位是<strong>高速背板、交换机 PCB 与英伟达服务器系统背板</strong>——即把 GPU、交换芯片、HBM、网络&quot;连起来&quot;的高速互连骨架，技术壁垒来自层数、线宽线距、材料等级（M8/M9 及以上）与信号完整性（112G/224G 高速背板）。</p>
@@ -932,7 +936,7 @@ td span { color: var(--muted); font-size: 12px; }
     ↓
 [终端应用] AI 训练/推理服务器、数据中心、高性能计算、高速网络交换机、智能汽车</code></pre>
 <p><strong>上游采购依赖</strong>：CCL/基材高度依赖外部供应，高端 M8/M9 材料仍由台系/日系主导（吴梓豪：&quot;CCL 也是台厂主供&quot;）；超低损耗树脂、HVLP 铜箔、特种玻纤布等高端材料阶段性偏紧（2026-07-16 投资者调研确认）。PCB 制造关键设备（钻孔、曝光、电镀）部分进口（日/欧），但非当前核心瓶颈。 <strong>下游客户集中度</strong>：外销收入占比 <strong>82.06%</strong>（2025 年报），前五大客户占比约 <strong>49.78%</strong>（媒体报道口径），客户结构较胜宏更分散，单一客户依赖度低；既是英伟达/谷歌等海外算力巨头核心供应商，也是华为/中兴等本土通信与算力客户的核心供应商。</p>
-<blockquote>本地 KB 关联：G1 假设（AI CAPEX 高景气，吴梓豪台积电/CoWoS 模型 certainty 90%）把 PCB 列为&quot;国内制造链最容易承接的可见成本池&quot;之一；R1 假设将 PCB 归入&quot;服务器与互联&quot;兑现环节（NVL72 BOM 中 Substrate+PCB 占约 3.0%，加部分 PCB/电源模块上限约 10.2%）。<code>02-kb/entities/东山精密.md</code> 将沪电股份列为 AI 服务器 PCB 主要竞争对手。</blockquote>
+<blockquote>行业背景呼应：在 AI CAPEX 高景气周期中，PCB 属于国内制造链最容易承接的“服务器与互联”可见成本池之一（NVL72 BOM 中 Substrate+PCB 占约 3.0%，加部分 PCB/电源模块上限约 10.2%），沪电股份是 AI 服务器 PCB 的核心竞争者。</blockquote>
 <hr>
 <h3>第二章：因素归属总结表</h3>
 <div class="table-wrap"><table class="cols-4 index-table">
@@ -950,7 +954,7 @@ td span { color: var(--muted); font-size: 12px; }
 </tbody></table></div>
 <p><strong>结论</strong>：沪电股份的国产替代叙事核心是 <strong>&quot;国产能力成熟 + 近水楼台 + 出海能力&quot;三条强相关主线</strong>，本质是<strong>中国厂商凭高速互连技术实力打入并主导全球 AI 服务器 PCB（尤其高速背板/交换机板）供应链</strong>。与胜宏（HDI/算力卡）形成&quot;双头格局&quot;：沪电卡位高速背板与交换机 PCB，胜宏卡位 HDI。地缘与政策合规为弱托底。</p>
 <hr>
-<h3>第三章：核心驱动因素分析（仅展开强相关）</h3>
+<h3>第三章：核心驱动因素分析</h3>
 <h4>3.1 国产能力成熟（✅ 最强主线）</h4>
 <p>沪电不是&quot;国产替代的追赶者&quot;，而是<strong>全球高速通信与 AI 服务器高端 PCB 的供应主导者之一</strong>，技术卡位与胜宏形成差异化互补。</p>
 <ul>
@@ -973,7 +977,7 @@ td span { color: var(--muted); font-size: 12px; }
 <li><strong>外销占比 82.06%</strong>：2025 年外销收入 <strong>155.43 亿</strong>，占营收 <strong>82.06%</strong>，高于胜宏的 76.83%；内销 26.00 亿（13.73%）。</li>
 <li><strong>全球头部客户绑定</strong>：NVIDIA（服务器系统背板核心供应商）、谷歌（TPU ASIC 载板）、思科、微软等全球科技巨头均为核心客户，客户回款能力强（2025 经营现金流 38.72 亿，+66.52%）。</li>
 <li><strong>本地化产能规避贸易摩擦</strong>：泰国生产基地 2025Q2 进入小规模量产、2025 营收约 2.89 亿；2026Q1 营收约 2.95 亿、2026Q2 单月产值超 1.5 亿；数据通讯事业部<strong>超 70% 海外客户完成认证、产能利用率基本满载</strong>，并于 <strong>2026Q2 单季扭亏为盈</strong>（来源：2026-07-16 投资者调研/财联社/网易）。</li>
-<li><strong>与 G1 假设呼应</strong>：本地 KB 的 G1 假设指出，海外 AI CAPEX 可传导至中国制造链，主要传导到&quot;光模块、PCB、连接器、电源、液冷、机柜&quot;，沪电正是 PCB 环节（尤其高速背板）的纯正承接者。</li>
+<li><strong>与 AI CAPEX 传导逻辑呼应</strong>：海外 AI CAPEX 可传导至中国制造链的重点环节集中在光模块、PCB、连接器、电源、液冷与机柜，沪电正是 PCB 环节（尤其高速背板）的纯正承接者。</li>
 </ul>
 <blockquote>判定置信度：高。外销占比 + 全球头部客户 + 泰国本地化产能三重验证。</blockquote>
 <hr>
@@ -1067,7 +1071,7 @@ NVIDIA GB300 / Rubin 平台量产 + ASIC 架构服务器占比提升（TrendForc
 <li><strong>短板（需跟踪）</strong>：高端 CCL 材料仍依赖台/日系，是供应链自主可控薄弱环节；大规模扩产推高折旧；CPO 长期或使 PCB 总价值向 Substrate 转移（吴梓豪提示）。</li>
 </ol>
 <hr>
-<h3>第七章：行业机会与挑战（仅列直接相关）</h3>
+<h3>第七章：行业机会与挑战</h3>
 <div class="table-wrap"><table class="cols-4">
 <colgroup><col style="width:92px"><col style="width:335px"><col style="width:489px"><col style="width:209px"></colgroup>
 <thead><tr><th>类别</th><th>事项</th><th>与沪电的关联</th><th>时间窗</th></tr></thead>
@@ -1083,7 +1087,7 @@ NVIDIA GB300 / Rubin 平台量产 + ASIC 架构服务器占比提升（TrendForc
 <tr><td>挑战</td><td>贸易摩擦 / 汇兑损失</td><td>外销 82% 受地缘与汇率影响（2026Q1 汇兑损失约 1.48 亿）</td><td>持续</td></tr>
 </tbody></table></div>
 <hr>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>8.1 八条驱动因素定义（判定基准）</h4>
 <div class="table-wrap"><table class="cols-3 index-table">
 <colgroup><col style="width:62px"><col style="width:170px"><col style="width:335px"></colgroup>
@@ -1100,8 +1104,8 @@ NVIDIA GB300 / Rubin 平台量产 + ASIC 架构服务器占比提升（TrendForc
 </tbody></table></div>
 <h4>8.2 数据来源与交叉验证</h4>
 <ul>
-<li><strong>本地知识库</strong>：<code>02-kb/hypotheses/G-需求与周期/G1-ai-capex-and-capacity.md</code>（AI CAPEX 高景气，吴梓豪台积电/CoWoS 模型 certainty 90%；海外 AI CAPEX 主要传导至 PCB/光模块/电源/液冷等，NVL72 BOM 中 Substrate+PCB 占约 3.0%、加部分 PCB/电源模块上限约 10.2%）、<code>02-kb/hypotheses/R-业绩兑现/R1-upstream-ai-infrastructure-earnings.md</code>（PCB 归入&quot;服务器与互联&quot;兑现环节）、<code>02-kb/entities/东山精密.md</code>（竞品格局参考，列沪电股份为 AI 服务器 PCB 主要竞争对手）。</li>
-<li><strong>吴梓豪知识星球「半导体大佬的会议室」</strong>（group_id 88888812815442）：<strong>有直接点名观点</strong>——① Rubin 专题（2026-06-25）：&quot;主板则是胜宏，沪电，金像电，这些标的在 rubin 时代也就是 26-28 年都有不错的机会&quot;；&quot;总结就是 2026-2028 年在 Rubin 时代，针对 AI 的高端 PCB 持续大好&quot;；&quot;PCB 在 CPO 时代也一样总价值会下降不少，但其价值并没有消失而是转移到 Substrate 上&quot;。② 小作文辟谣（2026-06-25）：&quot;整个 Rubin 的 PCB，正交背板跟载板等还是台厂为主，CCL 也是台厂主供，HDI 国内的胜宏较强&quot;。③ 评论（2026-04-22）：&quot;高端版，midplane，载板这些是受益的，胜宏，沪电生益都不会差&quot;。④ ASIC 专题（2026-06-25）：&quot;AI PCB 则还是台湾比较强，大陆的渗透率应该会逐渐提高&quot;。<strong>与公开信息交叉验证一致</strong>（沪电高速背板/交换机 PCB 全球领先、英伟达核心供应商）。</li>
+<li><strong>产业链专题研究</strong>：AI CAPEX 传导框架（海外 AI CAPEX 主要传导至 PCB / 光模块 / 电源 / 液冷等环节，NVL72 BOM 中 Substrate+PCB 占约 3.0%、加部分 PCB/电源模块上限约 10.2%）及同业 AI 服务器 PCB 竞争格局梳理。</li>
+<li><strong>行业专题观点（吴梓豪「半导体大佬的会议室」）</strong>：<strong>有直接点名观点</strong>——① Rubin 专题（2026-06-25）：&quot;主板则是胜宏，沪电，金像电，这些标的在 rubin 时代也就是 26-28 年都有不错的机会&quot;；&quot;总结就是 2026-2028 年在 Rubin 时代，针对 AI 的高端 PCB 持续大好&quot;；&quot;PCB 在 CPO 时代也一样总价值会下降不少，但其价值并没有消失而是转移到 Substrate 上&quot;。② 小作文辟谣（2026-06-25）：&quot;整个 Rubin 的 PCB，正交背板跟载板等还是台厂为主，CCL 也是台厂主供，HDI 国内的胜宏较强&quot;。③ 评论（2026-04-22）：&quot;高端版，midplane，载板这些是受益的，胜宏，沪电生益都不会差&quot;。④ ASIC 专题（2026-06-25）：&quot;AI PCB 则还是台湾比较强，大陆的渗透率应该会逐渐提高&quot;。<strong>与公开信息交叉验证一致</strong>（沪电高速背板/交换机 PCB 全球领先、英伟达核心供应商）。</li>
 <li><strong>公开信息</strong>：沪电股份 2025 年报（营收 189.45 亿 +42.00%、归母 38.22 亿 +47.74%、外销 82.06%、数据通讯 146.56 亿）、2026 一季报（营收 62.14 亿 +53.91%、归母 12.42 亿 +62.90%、毛利率 35.63%）、2026-07-13 半年度业绩预告（归母 28.30–30.00 亿 +68.17%~78.28%）、2026-07-16 投资者调研（泰国基地 2026Q2 扭亏、超 70% 海外客户认证）；Prismark / TrendForce 行业数据；富途/证券时报/格隆汇/雪球/财联社/新浪财经/金融界等财经媒体与券商研报。</li>
 <li><strong>引用规范</strong>：市场价格 ≠ 公司产品价格（本报告营收/毛利率为公司披露口径，份额为第三方估算已标注）；送样认证 ≠ 定点 ≠ 量产（所列沪电产品均为已量产/已供货状态）；客户占比用公开数据，不臆测；份额类数据凡非公司官方披露均标注&quot;第三方估算/媒体口径&quot;。</li>
 </ul>
@@ -1133,7 +1137,8 @@ NVIDIA GB300 / Rubin 平台量产 + ASIC 架构服务器占比提升（TrendForc
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.6</strong></div>
           </div>
           <div class="markdown-body"><h2>（600183.SH）驱动因素分析 2026 年</h2>
-<blockquote>分析口径：以公司公开披露与《2026下半年大A评分报告0907》09.07 页为基础。评分表中的估值、产品节奏和竞争判断均为研究假设，须以公司后续披露验证；不构成投资建议。</blockquote>
+<blockquote><strong>分析日期</strong>：2026-09-07 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司公开披露及《2026 下半年大 A 评分报告（09.07）》研究梳理；估值、产品节奏与竞争判断均为研究假设，须以公司后续披露验证。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p><strong>公司定位：电子电路基材供应商，核心产品为覆铜板（CCL）和粘结片，并通过子公司生益电子覆盖 PCB 制造。</strong></p>
@@ -1241,7 +1246,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <tr><td>挑战</td><td>同业扩产与价格竞争</td><td>供需、价格和应收账款质量</td></tr>
 <tr><td>挑战</td><td>远期题材过早定价</td><td>类 ABF 等产品的真实订单与收入</td></tr>
 </tbody></table></div>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>数据来源与交叉验证</h4>
 <ul>
 <li>[生益科技 2024 年年度报告摘要](https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-03-29/600183_20250329_OLP9.pdf)：主营产品、应用领域、市场位置和技术路线。</li>
@@ -1269,7 +1274,8 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.5</strong></div>
           </div>
           <div class="markdown-body"><h2>（688536.SH）驱动因素分析 2026 年</h2>
-<blockquote>分析口径：以公司公开披露和《2026下半年大A评分报告0907》09.07 页为基础。评分表中的 NPO、AFE 与增长预期属于研究假设；不构成投资建议。</blockquote>
+<blockquote><strong>分析日期</strong>：2026-09-07 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司公开披露及《2026 下半年大 A 评分报告（09.07）》研究梳理；NPO、AFE 与增长预期属于研究假设，须以公司后续披露验证。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p><strong>公司定位：模拟及数模混合芯片设计公司，以“信号链 + 电源管理”双产品线覆盖工业、通信、汽车和消费电子。</strong></p>
@@ -1376,7 +1382,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <tr><td>挑战</td><td>价格与库存周期</td><td>ASP、渠道库存、毛利率</td></tr>
 <tr><td>挑战</td><td>供应链依赖</td><td>晶圆、封测与工具的连续性</td></tr>
 </tbody></table></div>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>数据来源与交叉验证</h4>
 <ul>
 <li>[思瑞浦官网](https://www.3peak.cn/)：产品线与应用方向。</li>
@@ -1403,9 +1409,9 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
             <div class="quote-kpi"><span>目前至年底空间</span><strong>+81.4%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.5</strong></div>
           </div>
-          <div class="markdown-body"><h2>（601869.SH / 06869.HK）国产替代驱动因素分析</h2>
-<blockquote>分析基准年份：<strong>2026 年</strong>｜数据来源：2025 年报、2026 上半年业绩预告、公司官网、CRU/券商研报、财经媒体，以及「半导体大佬的会议室」吴梓豪观点（交叉验证）。</blockquote>
-<blockquote>本报告为纯研究分析，<strong>不含投资建议</strong>。</blockquote>
+          <div class="markdown-body"><h2>（601869.SH / 06869.HK）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-07-18 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年报、2026 上半年业绩预告、公司官网、CRU / 券商研报、公开财经报道及行业专题观点交叉验证。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>长飞光纤光缆股份有限公司（YOFC）成立于 1988 年，总部位于武汉·中国光谷，控股股东为中国信科集团（烽火系 / 武汉邮电科学研究院背景），A+H 两地上市（601869.SH / 06869.HK）。公司是全球最大的光纤光缆厂商，光纤预制棒 / 光纤 / 光缆主业全球市场份额<strong>连续 9 年位居第一</strong>（来源：证券时报，2026-04）。</p>
@@ -1433,7 +1439,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <li>下游客户集中度：前五大客户精确占比未公开披露；客户结构以运营商 + 设备商 + 云厂商为主，因境外占比已达 42.74%，整体较分散、抗单一市场波动能力较强。</li>
 </ul>
 <hr>
-<h3>第二章：八条驱动因素归属总结表</h3>
+<h3>第二章：因素归属总结表</h3>
 <div class="table-wrap"><table class="cols-4 index-table">
 <colgroup><col style="width:62px"><col style="width:170px"><col style="width:111px"><col style="width:560px"></colgroup>
 <thead><tr><th>序号</th><th>驱动因素</th><th>判定</th><th>一句话判定依据</th></tr></thead>
@@ -1478,7 +1484,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <li><strong>政策合规底线（弱）</strong>：信创 / 安全合规要求下，运营商与算力网络倾向采购国产自主产品，长飞受益；但光纤非强合规壁垒行业，该因素不足以单独构成强驱动。</li>
 </ul>
 <hr>
-<h3>第四章：核心客户 / 供应商清单（量化）</h3>
+<h3>第四章：客户 / 供应商清单</h3>
 <div class="table-wrap"><table class="cols-4">
 <colgroup><col style="width:111px"><col style="width:230px"><col style="width:398px"><col style="width:174px"></colgroup>
 <thead><tr><th>类别</th><th>对象</th><th>量化 / 说明</th><th>来源</th></tr></thead>
@@ -1568,7 +1574,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <li><strong>央企系 + 国家重点实验室</strong>——自主可控信用背书与研发资源。</li>
 </ol>
 <hr>
-<h3>第七章：行业机会与挑战（简化，仅列直接相关）</h3>
+<h3>第七章：行业机会与挑战</h3>
 <div class="table-wrap"><table class="cols-3">
 <colgroup><col style="width:92px"><col style="width:195px"><col style="width:489px"></colgroup>
 <thead><tr><th>类别</th><th>项</th><th>说明</th></tr></thead>
@@ -1583,7 +1589,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <tr><td>挑战</td><td>原材料进口依赖</td><td>高纯石英/四氯化锗等部分原料仍依赖进口</td></tr>
 </tbody></table></div>
 <hr>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>八条国产替代核心驱动因素定义（判定基准）</h4>
 <div class="table-wrap"><table class="cols-3 index-table">
 <colgroup><col style="width:62px"><col style="width:170px"><col style="width:335px"></colgroup>
@@ -1600,7 +1606,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 </tbody></table></div>
 <h4>数据来源与交叉验证</h4>
 <ul>
-<li><strong>本地知识库 / 吴梓豪知识星球（「半导体大佬的会议室」，吴梓豪 leslie）</strong>：</li>
+<li><strong>行业专题观点（吴梓豪「半导体大佬的会议室」）</strong>：</li>
 <li>《光互联大迁徙——从光纤、光模块、1.6T 到 CPO 与 OIO 的全产业链终局推演》（2026-04-17）：将长飞归入 A 股光互联「材料与器件」层，强调产业价值向系统架构/硅光平台收敛，长飞属&quot;材料卡位&quot;而非顶端控制点。</li>
 <li>长进光子相关问答：&quot;AI 火爆的光互联用的全是普通无源光纤……这块是<strong>长飞光纤、康宁、亨通、中天、住友等企业的领地</strong>。&quot;</li>
 <li>算力板块评论：&quot;只剩中际旭创、长飞这种还在最后的毒圈中。&quot;</li>
@@ -1627,10 +1633,8 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（002384.SZ / 拟 H 股）驱动因素分析 2026 年</h2>
-<blockquote>分析框架：八条国产替代核心驱动因素归属判定（基于 <code>ai-domestic-investment-analysis</code> v2.3）</blockquote>
-<blockquote>数据时间基准：2026 年；数据截止：2026-07-18</blockquote>
-<blockquote>数据来源：本地知识库（02-kb/entities/东山精密.md、02-kb/sources/2026-07-05-citi-dongshan-precision.md、G1/R1 假设库）、吴梓豪知识星球「半导体大佬的会议室」、公司 2025 年报/2026 一季报、券商与财经媒体</blockquote>
-<blockquote>纯研究分析，不含投资建议。</blockquote>
+<blockquote><strong>分析日期</strong>：2026-07-18 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年报、2026 一季报、花旗等卖方调研纪要、吴梓豪「半导体大佬的会议室」行业观点及公开财经媒体报道。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>东山精密是一家<strong>平台型电子信息制造集团</strong>，并非单一环节公司。其业务横跨三大板块（电子电路/PCB、光电显示、精密制造），并在 2025 年通过收购索尔思光电（Source Photonics）切入光通信，形成&quot;<strong>光模块（含光芯片）+ AI PCB</strong>&quot;双引擎。在 AI 算力硬件产业链中，它同时出现在<strong>多个环节</strong>：</p>
@@ -1654,7 +1658,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
     ↓
 [终端应用] AI 数据中心、800G/1.6T 光互连、AI 服务器、智能手机/可穿戴、新能源汽车</code></pre>
 <p><strong>上游采购依赖</strong>：光芯片外延设备（MOCVD 全球紧缺，2026Q2 锁定订单）、高端 CCL 材料外部依赖；激光器产线自建中。 <strong>下游客户集中度</strong>：消费电子（苹果）为传统大客户；AI 侧客户多元化（云厂+服务器厂），具体前五大占比公司未完整披露。</p>
-<blockquote>本地 KB 关联：G1 假设（AI CAPEX 高景气 certainty 90%）把光模块、PCB 同列为&quot;未来确定且有业绩支撑的方向&quot;；R1 假设将光模块/PCB 归入&quot;服务器与互联&quot;兑现环节。</blockquote>
+<blockquote>行业背景呼应：全球 AI CAPEX 高景气阶段中，光模块与 AI PCB 同属“未来确定且有业绩支撑”的服务器与互联兑现方向。</blockquote>
 <hr>
 <h3>第二章：因素归属总结表</h3>
 <div class="table-wrap"><table class="cols-4 index-table">
@@ -1672,7 +1676,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 </tbody></table></div>
 <p><strong>结论</strong>：东山精密的国产替代叙事是<strong>&quot;平台型多点布局 + 并购式能力获取&quot;</strong>，三条强相关主线（国产能力成熟、近水楼台、出海能力）共同支撑；与胜宏（纯 PCB 已兑现）不同，东山的 AI 弹性更偏<strong>&quot;已并表光模块放量 + 近端 AI PCB 扩产预期 + 远端激光芯片期权&quot;</strong> 的梯队结构。</p>
 <hr>
-<h3>第三章：核心驱动因素分析（仅展开强相关）</h3>
+<h3>第三章：核心驱动因素分析</h3>
 <h4>3.1 国产能力成熟（✅ 强相关，并购式能力获取）</h4>
 <p>东山的能力成熟路径分两种：自研积累 + 并购整合。</p>
 <ul>
@@ -1682,7 +1686,7 @@ PCB 厂对高速、低损耗 CCL 的认证与采购增加
 <li><strong>高端 PCB 底蕴</strong>：Multek 高端 PCB 技术 + 为 Multek 制定约 <strong>10 亿美元</strong>投资规划（2–3 年），一期产能 2026Q3 释放；目标 AI 高端 PCB 全球市占率 10%–15%（2027Q2 集中释放）。</li>
 <li><strong>吴梓豪交叉验证一致</strong>：吴梓豪评价东山收购索尔思&quot;应该是赚大了&quot;，并指出&quot;2025 年索尔思的业绩几乎是翻倍的&quot;；同时提示索尔思&quot;曾经全球第一梯队的光芯片企业……慢慢失去最顶级竞争力&quot;，收购价不到 60 亿人民币反映其彼时价值——即东山以并购快速获取光芯片能力，AI 光互连大跃进使其重估。</li>
 </ul>
-<blockquote>置信度：高（并表业绩 + 自研路线 + 吴梓豪印证）。但激光芯片良率数据本地 KB 标记&quot;暂不稳定，参考意义有限&quot;，需跟踪。</blockquote>
+<blockquote>置信度：高（并表业绩 + 自研路线 + 行业观点印证）。但激光芯片良率数据在前期调研跟踪中标记为“暂不稳定，参考意义有限”，仍需持续观察。</blockquote>
 <h4>3.2 近水楼台（✅ 强相关）</h4>
 <ul>
 <li><strong>A+H 双融资平台</strong>：2026-05 递表港交所，市值站稳 4000 亿关口，国际化融资支撑并购与扩产。</li>
@@ -1741,7 +1745,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <tbody>
 <tr><td>光模块并表放量</td><td>高</td><td>2025Q4 营收 14.36 亿、毛利率 36.74%；2026Q1 净利 +143%</td><td>索尔思竞争力曾被吴梓豪评为&quot;第一梯队末流&quot;</td></tr>
 <tr><td>Multek AI PCB 一期 2026Q3 释放</td><td>中高</td><td>约 10 亿美元投资、一期 2026Q3</td><td>产能爬坡/客户认证节奏</td></tr>
-<tr><td>激光芯片产线 2027 末达产</td><td>中</td><td>花旗：10 亿颗/年目标、MOCVD 已锁定</td><td>良率不稳定（本地 KB 标记）</td></tr>
+<tr><td>激光芯片产线 2027 末达产</td><td>中</td><td>花旗：10 亿颗/年目标、MOCVD 已锁定</td><td>良率尚不稳定（调研提示）</td></tr>
 <tr><td>苹果 FPC 新机型 2026H2</td><td>中</td><td>泰国软板过验证、下半年出货高峰</td><td>消费电子周期/季节性</td></tr>
 <tr><td>CPO/ELS 渗透带动光芯片</td><td>中</td><td>吴梓豪：1.6T NPO 主流、2028 CPO 完全体</td><td>技术路线演变快</td></tr>
 </tbody></table></div>
@@ -1784,7 +1788,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <li><strong>短板（需跟踪）</strong>：整体毛利率仅 14%（远低于胜宏 35%、索尔思单板块 36.74%）；商誉与短债因并购大幅增长；激光芯片良率不稳定；索尔思历史竞争力被吴梓豪评为&quot;第一梯队末流&quot;。</li>
 </ol>
 <hr>
-<h3>第七章：行业机会与挑战（仅列直接相关）</h3>
+<h3>第七章：行业机会与挑战</h3>
 <div class="table-wrap"><table class="cols-4">
 <colgroup><col style="width:92px"><col style="width:251px"><col style="width:342px"><col style="width:160px"></colgroup>
 <thead><tr><th>类别</th><th>事项</th><th>与东山的关联</th><th>时间窗</th></tr></thead>
@@ -1799,7 +1803,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <tr><td>挑战</td><td>关税/地缘摩擦</td><td>海外资产（美/泰/法）受冲击</td><td>持续</td></tr>
 </tbody></table></div>
 <hr>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>8.1 八条驱动因素定义（判定基准）</h4>
 <div class="table-wrap"><table class="cols-3 index-table">
 <colgroup><col style="width:62px"><col style="width:170px"><col style="width:335px"></colgroup>
@@ -1816,8 +1820,8 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 </tbody></table></div>
 <h4>8.2 数据来源与交叉验证</h4>
 <ul>
-<li><strong>本地知识库</strong>：<code>02-kb/entities/东山精密.md</code>（多业务布局、激光芯片/MOCVD/光模块/AI PCB 目标与风险）、<code>02-kb/sources/2026-07-05-citi-dongshan-precision.md</code>（花旗实地调研：激光芯片 10 亿颗目标、1.6T 受交换机芯片瓶颈、硅光 CW 激光器、AI PCB 2027Q2 释放、FPC 季节性）、G1（AI CAPEX 高景气 certainty 90%）、R1（PCB/光模块归入&quot;服务器与互联&quot;兑现环节）。</li>
-<li><strong>吴梓豪知识星球「半导体大佬的会议室」</strong>（group_id 88888812815442）：直接点评东山收购索尔思——&quot;东山精密这个收购应该是赚大了&quot;&quot;2025 年索尔思的业绩几乎是翻倍的&quot;，同时指出索尔思&quot;曾经全球第一梯队的光芯片企业……慢慢失去最顶级竞争力&quot;；并强调 AI 光互连&quot;铜已经撑不住……光必须用最快的速度推进以及落地&quot;。<strong>与公开信息交叉验证一致</strong>（索尔思并表 Q4 营收 14.36 亿、毛利率 36.74%）。</li>
+<li><strong>卖方调研与前期专题整理</strong>：花旗实地调研纪要（2026-07-05：激光芯片 10 亿颗目标、1.6T 受交换机芯片瓶颈、硅光 CW 激光器、AI PCB 2027Q2 释放、FPC 季节性）及 AI CAPEX 产业链兑现研究框架。</li>
+<li><strong>行业专题观点（吴梓豪「半导体大佬的会议室」）</strong>：直接点评东山收购索尔思——&quot;东山精密这个收购应该是赚大了&quot;&quot;2025 年索尔思的业绩几乎是翻倍的&quot;，同时指出索尔思&quot;曾经全球第一梯队的光芯片企业……慢慢失去最顶级竞争力&quot;；并强调 AI 光互连&quot;铜已经撑不住……光必须用最快的速度推进以及落地&quot;。<strong>与公开信息交叉验证一致</strong>（索尔思并表 Q4 营收 14.36 亿、毛利率 36.74%）。</li>
 <li><strong>公开信息</strong>：东山精密 2025 年报（营收 401.25 亿 +9.12%、归母 13.86 亿 +27.67%、光模块 Q4 14.36 亿）、2026 一季报（营收 131.38 亿 +52.72%、净利 11 亿 +143.47%）、2026-05 递表港交所、59.35 亿收购索尔思（2025-10 并表）、Multek ~10 亿美元投资规划；证券时报/新华日报/蓝鲸财经等报道。</li>
 <li><strong>引用规范</strong>：并表营收/毛利率为公司披露口径；吴梓豪语录标注&quot;半导体大佬的会议室&quot;；行业出货预测（TrendForce 2026 AI 服务器 +28.3%）标注来源；送样≠定点≠量产区分清楚（本报告所列光模块已并表、AI PCB 为一期释放预期）。</li>
 </ul>
@@ -1848,9 +1852,9 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
             <div class="quote-kpi"><span>目前至年底空间</span><strong>+96.4%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
-          <div class="markdown-body"><h2>（300408.SZ）AI 国产赛道投研分析报告</h2>
-<blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
-<blockquote>数据来源：GitHub 知识库 <code>Annettehub/ai-investing</code>（MLCC 涨价来源摘要 <code>SRC-MLCC-涨价-2026-07-04</code>、snapshot）、三环集团 2025 年年报（2026-03-27 发布）、腾讯财经/中国粉体网报道、TrendForce</blockquote>
+          <div class="markdown-body"><h2>（300408.SZ）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-08-01 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年年报（2026-03-27 发布）、TrendForce 行业跟踪、腾讯财经 / 中国粉体网报道及 MLCC 涨价周期专题梳理。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>三环集团是 <strong>电子陶瓷元件与材料龙头</strong>（原厂/制造商），处于电子信息产业链的&quot;基础材料与精密元件&quot;层，横跨通信陶瓷、MLCC、半导体陶瓷件三大赛道，是 AI 算力与新能源时代的&quot;底层材料基座&quot;。</p>
@@ -1889,14 +1893,14 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <hr>
 <h3>第三章：核心驱动因素分析</h3>
 <h4>因素 1：地缘断供倒逼（✅ 强相关）</h4>
-<p>知识库 <code>SRC-MLCC-涨价-2026-07-04</code>（来源：东方财富/百度百家/电子发烧友/TrendForce，2026-06）明确显示：</p>
+<p>2026 年 6 月公开行业追踪（东方财富 / 电子发烧友 / TrendForce）显示：</p>
 <ul>
 <li><strong>村田（Murata）宣布 2026-07-01 起对 AI 服务器/高端车规高容 MLCC 涨价 10%–40%</strong>；</li>
 <li>村田产能利用率接近 95%，交期延长至 4 个月；</li>
 <li><strong>AI 服务器 MLCC 需求年增 30%+，现有产能仅为订单量的一半</strong>；</li>
 <li>太阳诱电 2026 财年营收预估 +8.1%、营业利润 +50.0%，反映行业景气。</li>
 </ul>
-<blockquote>吴梓豪观点呼应（来源：知识库 <code>国产替代全景</code>/存储周期）：日系 MLCC 龙头的涨价与产能紧张，本质是 AI 算力需求挤压下的结构性紧缺，为国产 MLCC（三环、风华高科）创造订单转移窗口。该来源标注&quot;待核实：风华高科/三环集团是否已有具体订单转移数据&quot;，本分析据此标注为机会待验证。</blockquote>
+<blockquote>行业观点呼应：日系 MLCC 龙头的涨价与产能紧张，本质是 AI 算力需求挤压下的结构性紧缺，为国产 MLCC（三环、风华高科）创造订单转移窗口。但目前尚缺具体订单转移定量数据，本分析据此标注为“机会待验证”。</blockquote>
 <h4>因素 3：国产能力成熟（✅ 强相关）</h4>
 <p>三环集团在电子陶瓷元件领域有超 55 年研发经验（中邮证券研报），掌握各类陶瓷成型、烧结技术及精密模具设计。核心能力是<strong>&quot;粉体+器件&quot;全链条自主</strong>——从粉料制备到成型、烧结、精加工全部自完成，批次一致性可控（外购粉料易出问题）。</p>
 <ul>
@@ -1915,7 +1919,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <h4>因素 7：巨头产能退出（⚠️ 弱相关）</h4>
 <p>村田在 AI/车规高容 MLCC 上聚焦高端、涨价控量，客观上让出部分中低端/标准品产能与利润空间，为三环等国产厂商提供替代窗口。该因素为弱相关（村田并非&quot;退出中国&quot;，而是结构性腾挪），但构成订单转移的有利背景。</p>
 <hr>
-<h3>第四章：客户/供应商清单</h3>
+<h3>第四章：客户 / 供应商清单</h3>
 <h4>核心客户（按下游，来源：年报/报道）</h4>
 <div class="table-wrap"><table class="cols-5">
 <colgroup><col style="width:170px"><col style="width:216px"><col style="width:223px"><col style="width:300px"><col style="width:150px"></colgroup>
@@ -1952,7 +1956,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <colgroup><col style="width:237px"><col style="width:118px"><col style="width:560px"></colgroup>
 <thead><tr><th>受益场景</th><th>确定性</th><th>依据</th></tr></thead>
 <tbody>
-<tr><td>MLCC 国产替代（村田涨价窗口）</td><td>中（待验证）</td><td>村田 10–40% 涨价+交期 4 月，但 KB 来源卡标&quot;偏见风险中+订单转移数据待核实&quot;，确定性下调</td></tr>
+<tr><td>MLCC 国产替代（村田涨价窗口）</td><td>中（待验证）</td><td>村田 10–40% 涨价 + 交期 4 月，但新闻源偏乐观且订单转移数据待核实，确定性下调</td></tr>
 <tr><td>通信陶瓷受益 AI 基建</td><td>高</td><td>通信器件 +12.5%，插芯/管壳进主流供应链</td></tr>
 <tr><td>车规 MLCC 放量</td><td>中高</td><td>新能源车电子化，车规系列已配套</td></tr>
 <tr><td>泛半导体陶瓷批量供货</td><td>中</td><td>资质认证+批量供货，受益设备国产化</td></tr>
@@ -1993,7 +1997,7 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <colgroup><col style="width:92px"><col style="width:293px"><col style="width:130px"><col style="width:300px"><col style="width:150px"></colgroup>
 <thead><tr><th>类型</th><th>事项</th><th>时间窗口</th><th>与公司的关联</th><th>来源</th></tr></thead>
 <tbody>
-<tr><td>🟢 机会</td><td>村田 MLCC 涨价+交期延长，国产替代窗口</td><td>短期–中期</td><td>MLCC 订单转移（待订单数据验证）</td><td>知识库 MLCC 来源</td></tr>
+<tr><td>🟢 机会</td><td>村田 MLCC 涨价+交期延长，国产替代窗口</td><td>短期–中期</td><td>MLCC 订单转移（待订单数据验证）</td><td>行业跟踪</td></tr>
 <tr><td>🟢 机会</td><td>AI 算力基建拉动通信陶瓷</td><td>短期–中期</td><td>插芯/管壳进主流供应链</td><td>年报</td></tr>
 <tr><td>🟢 机会</td><td>新能源车电子化推升车规 MLCC</td><td>中期</td><td>车规系列配套</td><td>年报/研报</td></tr>
 <tr><td>🟢 机会</td><td>半导体设备陶瓷国产化</td><td>中期</td><td>泛半导体精密陶瓷批量供货</td><td>年报</td></tr>
@@ -2002,16 +2006,16 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 <tr><td>🔴 风险</td><td>高端 MLCC 技术差距</td><td>持续</td><td>仍落后村田/三星</td><td>年报</td></tr>
 </tbody></table></div>
 <hr>
-<h4>第七章补：核心风险的知识库双重检验</h4>
-<blockquote>双重检验方法：复核知识库<code>SRC-MLCC-涨价-2026-07-04</code>来源卡的质量评估与待验证项。</blockquote>
+<h4>风险复核与补充检验</h4>
+<blockquote>复核方法：核验 2026 年 6–7 月 MLCC 涨价公开报道的信源偏见与待证实事项。</blockquote>
 <ul>
-<li><strong>MLCC 国产替代窗口的确定性被原报告高估（核心修正）</strong>：来源卡<code>质量评估</code>明确标注「<strong>偏见风险：中（新闻来源可能存在乐观倾向）</strong>」，并列两项<code>待验证</code>：① 风华高科/三环集团是否已有具体订单转移数据；② 村田涨价是否已实际执行（2026-07-01 后）。即&quot;村田涨价→国产 MLCC 订单转移&quot;在 KB 中<strong>仅是待验证假设</strong>，原报告将其评为&quot;高&quot;确定性偏高，应下调为&quot;中（待订单数据验证）&quot;。</li>
-<li><strong>机会与风险同源</strong>：村田涨价红利若因&quot;媒体乐观&quot;或&quot;涨价未实际执行/客户未转移&quot;而不及预期，则&quot;MLCC 国产替代&quot;机会与&quot;村田恢复供应/价格战&quot;风险需同步重估，二者皆取决于尚未兑现的订单数据。</li>
-<li><strong>结构性短板（维持）</strong>：高端 MLCC 与村田/三星仍有技术代差；若行业景气回落，价格战与产能过剩将压缩盈利——来源卡未否定此风险。</li>
-<li><strong>贸易摩擦（推理）</strong>：三环光通信陶瓷（插芯/管壳）已进入全球主流供应链，若地缘摩擦升级存在出口扰动，列为低置信度推断风险。</li>
+<li><strong>MLCC 国产替代窗口的确定性审慎下调</strong>：媒体关于村田涨价的报道存在一定乐观倾向，仍有两项关键待验证点：① 风华高科 / 三环集团是否已出现可量化的订单转移数据；② 村田涨价在 2026-07-01 后的实际执行力度。因此将“村田涨价 → 国产 MLCC 订单转移”的确定性评定为“中（待订单数据验证）”。</li>
+<li><strong>机会与风险同源</strong>：村田涨价红利若因实际执行弱于预期或客户未大规模转移而不及预期，则“MLCC 国产替代”机会与“村田恢复供应 / 价格战”风险需同步重估，二者皆取决于尚未兑现的订单数据。</li>
+<li><strong>结构性短板（维持）</strong>：高端 MLCC 与村田 / 三星仍有技术代差；若行业景气回落，价格战与产能过剩将压缩盈利。</li>
+<li><strong>贸易摩擦（推理）</strong>：三环光通信陶瓷（插芯 / 管壳）已进入全球主流供应链，若地缘摩擦升级存在出口扰动，列为低置信度推断风险。</li>
 </ul>
-<p><strong>结论</strong>：三环的最大风险点不在&quot;有没有机会&quot;，而在&quot;机会的确定性未经 KB 与订单数据验证&quot;。建议将 MLCC 替代红利视作<strong>待证实的看涨期权</strong>，以 2026 中报 MLCC 收入结构与村田涨价执行进展为关键验证节点。</p>
-<h3>第八章：分析方法说明</h3>
+<p><strong>结论</strong>：三环的最大不确定性不在“有没有机会”，而在“MLCC 订单转移的兑现程度仍待财报证实”。建议将 MLCC 替代红利视作<strong>待证实的看涨期权</strong>，以 2026 中报 MLCC 收入结构与村田涨价执行进展为关键验证节点。</p>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>八条国产替代核心驱动因素定义</h4>
 <ol>
 <li><strong>地缘断供倒逼</strong>：国际技术封锁/供应链中断迫使下游寻求国产替代。</li>
@@ -2025,11 +2029,11 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
 </ol>
 <h4>数据来源与交叉验证</h4>
 <ul>
-<li><strong>GitHub 知识库</strong> <code>Annettehub/ai-investing</code>：<code>02-kb/sources/SRC-MLCC-涨价-2026-07-04</code>（村田涨价 10–40%、产能利用率 95%、AI 服务器 MLCC +30%、关联三环/风华）、<code>02-kb/snapshot.md</code>（G2 存储与周期、S2 国产替代）、<code>02-kb/concepts/L2-芯片层/地缘政治/国产替代全景</code>（设备/材料国产化）。</li>
-<li><strong>公开信息</strong>：三环集团 2025 年报（营收 90.07 亿、归母 26.18 亿、各板块收入）、腾讯财经（2026-06-09，千亿陶瓷龙头、插芯&lt;4 毛、55 年研发）、中国粉体网（2026-03-27，MLCC/光通信产品进展）、中邮证券研报。</li>
-<li><strong>交叉验证结论</strong>：知识库&quot;村田涨价→国产 MLCC 替代窗口&quot;判断，与三环 2025 电子元件 +43.95%、2026Q1 归母 +48.48% 的公开高增相互印证；&quot;粉体全链自主是电子陶瓷核心壁垒&quot;在腾讯财经报道（插芯 20 年打破垄断）中得到事实支撑。</li>
+<li><strong>行业周期跟踪</strong>：2026 年 6–7 月 MLCC 涨价公开报道与 TrendForce 跟踪（村田涨价 10–40%、产能利用率 95%、AI 服务器 MLCC 用量 +30%）、半导体与电子材料国产替代研究。</li>
+<li><strong>公开信息</strong>：三环集团 2025 年报（营收 90.07 亿、归母 26.18 亿、各板块收入）、腾讯财经（2026-06-09，千亿陶瓷龙头、插芯 &lt;4 毛、55 年研发）、中国粉体网（2026-03-27，MLCC / 光通信产品进展）、中邮证券研报。</li>
+<li><strong>交叉验证结论</strong>：MLCC 涨价带来的国产替代窗口判断，与三环 2025 电子元件 +43.95%、2026Q1 归母 +48.48% 的公开高增相互印证；“粉体全链自主是电子陶瓷核心壁垒”在腾讯财经报道中得到事实支撑。</li>
 </ul>
-<blockquote>注：本分析不含投资建议。知识库 MLCC 来源明确标注&quot;待核实：风华高科/三环集团是否已有具体订单转移数据&quot;，国产替代红利的订单兑现程度仍需跟踪后续财报验证。</blockquote></div>
+<blockquote>注：本分析不含投资建议。目前仍缺少风华高科 / 三环集团具体 MLCC 订单转移的定量披露，国产替代红利的兑现程度需跟踪后续财报验证。</blockquote></div>
         </article>
 <article class="view research-article" id="shennan">
           <div class="article-head">
@@ -2049,7 +2053,8 @@ AI 光互连&quot;铜转光&quot;加速（吴梓豪：&quot;铜已撑不住 AI �
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（002916.SZ）驱动因素分析 2026 年</h2>
-<blockquote>分析口径：以公司公开披露与《2026下半年大A评分报告0907》09.07 页为基础。评分表的 mSAP、ABF 层数与同业比较为研究观察，不替代公司披露；不构成投资建议。</blockquote>
+<blockquote><strong>分析日期</strong>：2026-09-07 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司公开披露及《2026 下半年大 A 评分报告（09.07）》研究梳理；mSAP、ABF 层数与同业比较为研究观察，不替代公司披露。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p><strong>公司定位：电子电路解决方案厂商，业务覆盖印制电路板（PCB）、封装基板（SUB）和电子装联（PCBA）。</strong></p>
@@ -2158,7 +2163,7 @@ PCB、封装基板与装联业务的产品结构改善
 <tr><td>挑战</td><td>基板技术和产能爬坡</td><td>良率、客户认证、利用率</td></tr>
 <tr><td>挑战</td><td>同业竞争与周期</td><td>ASP、库存、应收账款与现金流</td></tr>
 </tbody></table></div>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>数据来源与交叉验证</h4>
 <ul>
 <li>[深南电路 2025 年年度报告](https://disc.static.szse.cn/disc/disk03/finalpage/2026-03-13/342c7f6b-cc0c-4592-9d25-9f95ae113d57.PDF)：业务结构、产品应用、封装基板能力及经营情况。</li>
@@ -2185,7 +2190,8 @@ PCB、封装基板与装联业务的产品结构改善
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.4</strong></div>
           </div>
           <div class="markdown-body"><h2>（601138.SH）驱动因素分析 2026 年</h2>
-<blockquote>分析口径：以公司公开披露和《2026下半年大A评分报告0907》09.07 页为基础。评分表关于 Rubin 份额和竞争节奏的表述为研究假设，须以公司披露和客户产品节奏验证；不构成投资建议。</blockquote>
+<blockquote><strong>分析日期</strong>：2026-09-07 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司公开披露及《2026 下半年大 A 评分报告（09.07）》研究梳理；Rubin 份额和竞争节奏表述为研究假设，须以公司披露和客户节奏验证。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p><strong>公司定位：高端智能制造与工业互联网解决方案服务商，主要业务为云计算、通信及移动网络设备、工业互联网。</strong></p>
@@ -2294,7 +2300,7 @@ AI 服务器、机柜、液冷与高速网络系统需求增加
 <tr><td>挑战</td><td>部件、关税与汇率</td><td>成本、供应保障和利润波动</td></tr>
 <tr><td>挑战</td><td>代工业务低利润陷阱</td><td>毛利率、费用率、现金流和周转</td></tr>
 </tbody></table></div>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>数据来源与交叉验证</h4>
 <ul>
 <li>[工业富联 2025 年年度报告](https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=11990023&amp;stockid=601138)：业务结构、AI 服务器、高速交换机、全球制造能力和风险披露；以公司原始公告为最终核验口径。</li>
@@ -2320,8 +2326,9 @@ AI 服务器、机柜、液冷与高速网络系统需求增加
             <div class="quote-kpi"><span>目前至年底空间</span><strong>-5.9%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.3</strong></div>
           </div>
-          <div class="markdown-body"><h2>（Rockchip，603893.SH）— 端侧应用与国产替代驱动因素分析（2026）</h2>
-<blockquote>分析口径：以《2026下半年大A评分报告0907》09.07 页和吴梓豪于 2026-07-20 的公开观点为基础。评分、估值和增长判断属于研究假设，不构成投资建议。</blockquote>
+          <div class="markdown-body"><h2>（603893.SH）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-09-07 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：《2026 下半年大 A 评分报告（09.07）》研究梳理及吴梓豪 2026-07-20 专题观点；评分、估值和增长判断属于研究假设。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p><strong>公司定位：面向工控、车载、安防和消费电子等场景的嵌入式 SoC / Fabless 设计公司。</strong></p>
@@ -2376,10 +2383,10 @@ SoC 出货与产品结构改善
 收入、利润与经营质量的持续验证</code></pre>
 <p><strong>关键验证信号：</strong> 季度收入增速、成熟制程产品出货、终端应用扩张、库存与应收变化，以及先进制程产品是否真实形成可观收入。</p>
 <hr>
-<h3>第六章：竞争与定位</h3>
+<h3>第六章：竞争对手分析</h3>
 <p>瑞芯微与恒玄科技、乐鑫科技、星宸科技等端侧应用相关公司可作横向观察，但不能因共同具备 AI 概念而假设产品结构或增长来源相同。比较应落到制程节点、应用领域、出货、客户导入和盈利能力。</p>
 <hr>
-<h3>第七章：机会与挑战</h3>
+<h3>第七章：行业机会与挑战</h3>
 <div class="table-wrap"><table class="cols-3">
 <colgroup><col style="width:92px"><col style="width:220px"><col style="width:300px"></colgroup>
 <thead><tr><th>类型</th><th>事项</th><th>需要验证的结果</th></tr></thead>
@@ -2391,10 +2398,10 @@ SoC 出货与产品结构改善
 <tr><td>挑战</td><td>供应链竞争</td><td>晶圆、封测与同业竞争对成本和交付的影响</td></tr>
 </tbody></table></div>
 <hr>
-<h3>第八章：分析方法说明</h3>
+<h3>第八章：分析方法与资料说明</h3>
 <ul>
 <li>《2026下半年大A评分报告0907》09.07 页：评分 7.3、2026 年底合理市值 936 亿元，以及端侧应用相关观察。</li>
-<li>吴梓豪知识星球《2026-07-20 吴梓豪观点 瑞芯微-端侧AI公司》：将成熟制程国产替代与端侧 AI 概念区分的观点。</li>
+<li>吴梓豪「半导体大佬的会议室」（2026-07-20 观点）：将成熟制程国产替代与端侧 AI 概念区分的观点。</li>
 </ul>
 <p><strong>验证边界：</strong> 本页将评分表和原始观点作为研究线索，不将其中对行业、产品或增长的判断写作公司确认披露；后续以定期报告、投资者关系材料和可核验的产品资料更新。</p></div>
         </article>
@@ -2415,9 +2422,9 @@ SoC 出货与产品结构改善
             <div class="quote-kpi"><span>目前至年底空间</span><strong>+69.1%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.3</strong></div>
           </div>
-          <div class="markdown-body"><h2>（000938.SZ）AI 国产赛道投研分析报告</h2>
-<blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
-<blockquote>数据来源：GitHub 知识库 <code>Annettehub/ai-investing</code>（概念库 <code>国产算力替代</code>、snapshot）、紫光股份 2025 年年报（2026-04-14 发布）、中证/中国网/经济周刊报道、IDC 市场份额数据</blockquote>
+          <div class="markdown-body"><h2>（000938.SZ）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-08-01 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年年报（2026-04-14 发布）、IDC 市场份额数据、公开财经媒体报道及国产算力产业链专题研究。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>紫光股份是 <strong>ICT 基础设施与解决方案商</strong>（原厂/品牌商），核心资产为控股子公司新华三（H3C）。处于&quot;算力×联接&quot;双主线，既是国产算力基础设施（AI 服务器、智算交换机、超节点）供应商，也是政企/运营商信创网络设备的核心供方。</p>
@@ -2455,12 +2462,12 @@ SoC 出货与产品结构改善
 <hr>
 <h3>第三章：核心驱动因素分析</h3>
 <h4>因素 1：地缘断供倒逼（✅ 强相关）</h4>
-<p>知识库 <code>国产算力替代</code> 概念指出：美国对华 AI 芯片出口管制（H20 等特供版受限）使合规渠道需&quot;1:4 国产配套&quot;，直接拉动国产算力基础设施需求。紫光股份的新华三作为国产 AI 服务器、智算交换机、超节点供应商，处于该替代链条的&quot;交付端&quot;。</p>
+<p>国产算力替代专题指出：美国对华 AI 芯片出口管制（H20 等特供版受限）使合规渠道需“1:4 国产配套”，直接拉动国产算力基础设施需求。紫光股份的新华三作为国产 AI 服务器、智算交换机、超节点供应商，处于该替代链条的“交付端”。</p>
 <p>2025 年被定义为&quot;国产算力起步年&quot;（伟测科技年报口径亦印证），三大运营商与互联网大厂资本开支向国产算力倾斜，新华三精准卡位智算建设核心环节，国内政企业务收入 2025 年同比 +48.84%。</p>
 <h4>因素 3：国产能力成熟（✅ 强相关）</h4>
 <ul>
 <li><strong>网络产品市场地位（IDC）</strong>：2025 年中国企业网交换机份额 36.1%（第一）、以太网交换机 34.5%（第二）、数据中心交换机 33.1%（第二）、企业网路由器 31.5%（第二）、企业级 WLAN 27.9%（连续十七年第一）。</li>
-<li><strong>AI 基础设施突破</strong>：发布 UniPoD S80000 超节点（32–1024 卡，匹配国内外多种 GPU 异构算力，向万卡演进）；800G 智算交换机、高密盒式交换机持续领跑；<strong>基于自研 CPO/NPO 光引擎技术的产品具备商业化交付能力，800G CPO 硅光交换机已实现量产商用</strong>（与知识库 <code>光互联大迁徙</code> 所述 CPO 量产节奏吻合）。</li>
+<li><strong>AI 基础设施突破</strong>：发布 UniPoD S80000 超节点（32–1024 卡，匹配国内外多种 GPU 异构算力，向万卡演进）；800G 智算交换机、高密盒式交换机持续领跑；<strong>基于自研 CPO/NPO 光引擎技术的产品具备商业化交付能力，800G CPO 硅光交换机已实现量产商用</strong>（与《光互联大迁徙》所述 CPO 量产节奏吻合）。</li>
 <li><strong>研发投入</strong>：2025 年研发投入 49.53 亿元，专利申请累计超 16000 件（90%+ 发明专利）。</li>
 </ul>
 <h4>因素 4：近水楼台（✅ 强相关）</h4>
@@ -2469,7 +2476,7 @@ SoC 出货与产品结构改善
 <p>信创（信息技术应用创新）要求党政军、国企及关键行业采购安全可控的国产设备，是紫光股份最硬的政策驱动。在&quot;AI for ALL&quot;战略下，公司将大模型与行业场景融合，在政务、金融、医疗、教育等行业实现 AI 解决方案落地，合规底线使其在政府与国企市场具备天然护城河。</p>
 <blockquote>吴梓豪观点呼应（来源：半导体大佬的会议室 <code>国产算力替代</code> 概念）：国产算力替代处于&quot;政策强制+需求拉动&quot;双重窗口期，新华三是国产算力基础设施核心交付方，与公开年报的政企业务 +48.84% 相互印证。</blockquote>
 <hr>
-<h3>第四章：客户/供应商清单</h3>
+<h3>第四章：客户 / 供应商清单</h3>
 <h4>核心客户</h4>
 <div class="table-wrap"><table class="cols-5">
 <colgroup><col style="width:170px"><col style="width:258px"><col style="width:300px"><col style="width:300px"><col style="width:150px"></colgroup>
@@ -2516,7 +2523,7 @@ SoC 出货与产品结构改善
 <ul>
 <li><strong>多市场对冲</strong>：国内政企+运营商+互联网+海外四象限，降低单一政策/周期风险。</li>
 <li><strong>产品矩阵对冲</strong>：网络（交换机/WLAN 第一）+ 计算（AI 服务器）+ 存储 + 安全 + 云，单品类波动被组合平滑。</li>
-<li><strong>风险点</strong>：高端 GPU 供给若持续受限，将制约 AI 服务器交付上限（需关注国产 GPU 产能，参见知识库 G1/S2 假设）。</li>
+<li><strong>风险点</strong>：高端 GPU 供给若持续受限，将制约 AI 服务器交付上限（需持续关注国产 GPU 产能兑现节奏）。</li>
 </ul>
 <hr>
 <h3>第六章：竞争对手分析</h3>
@@ -2536,7 +2543,7 @@ SoC 出货与产品结构改善
 <thead><tr><th>维度</th><th>紫光股份</th><th>华为数通</th><th>锐捷网络</th></tr></thead>
 <tbody>
 <tr><td>S(优势)</td><td>交换机第一、全栈、图灵小镇模式、CPO 量产</td><td>自研芯片、生态强</td><td>性价比、渠道下沉</td></tr>
-<tr><td>W(劣势)</td><td>高端 GPU 依赖、净利率偏低、AI 服务器非绝对领先（KB 纪要列于浪潮/华为之后）</td><td>受制裁限制海外</td><td>高端算力弱</td></tr>
+<tr><td>W(劣势)</td><td>高端 GPU 依赖、净利率偏低、AI 服务器非绝对领先（行业对标排在浪潮 / 华为之后）</td><td>受制裁限制海外</td><td>高端算力弱</td></tr>
 <tr><td>O(机会)</td><td>信创+智算双轮、海外拓展</td><td>国产算力全栈</td><td>政企数字化</td></tr>
 <tr><td>T(威胁)</td><td>华为/浪潮领先+份额追赶、芯片供给约束、重资产折旧侵蚀利润</td><td>地缘限制</td><td>价格战</td></tr>
 </tbody></table></div>
@@ -2548,24 +2555,24 @@ SoC 出货与产品结构改善
 <colgroup><col style="width:92px"><col style="width:349px"><col style="width:130px"><col style="width:300px"><col style="width:150px"></colgroup>
 <thead><tr><th>类型</th><th>事项</th><th>时间窗口</th><th>与公司的关联</th><th>来源</th></tr></thead>
 <tbody>
-<tr><td>🟢 机会</td><td>信创深化+国产算力建设</td><td>短期–中期</td><td>政企/运营商刚需，核心驱动</td><td>年报/知识库</td></tr>
+<tr><td>🟢 机会</td><td>信创深化+国产算力建设</td><td>短期–中期</td><td>政企/运营商刚需，核心驱动</td><td>年报 / 行业专题</td></tr>
 <tr><td>🟢 机会</td><td>800G/1.6T 算力网络升级</td><td>中期</td><td>CPO 交换机量产领先</td><td>年报</td></tr>
 <tr><td>🟢 机会</td><td>海外业务拓展</td><td>中期</td><td>2025 +58.45%</td><td>年报</td></tr>
-<tr><td>🔴 风险</td><td>高端 GPU 供给受限</td><td>短期–中期</td><td>制约 AI 服务器交付</td><td>知识库 S2</td></tr>
+<tr><td>🔴 风险</td><td>高端 GPU 供给受限</td><td>短期–中期</td><td>制约 AI 服务器交付</td><td>行业专题</td></tr>
 <tr><td>🔴 风险</td><td>华为/浪潮等激烈竞争</td><td>持续</td><td>份额与价格压力</td><td>推测</td></tr>
 <tr><td>🔴 风险</td><td>净利率偏低（归母 16.86 亿/营收 967 亿≈1.7%）</td><td>持续</td><td>规模大但盈利质量待提升</td><td>年报</td></tr>
 </tbody></table></div>
 <hr>
-<h4>第七章补：核心风险的知识库双重检验</h4>
-<blockquote>双重检验方法：知识库<code>Annettehub/ai-investing</code><strong>无紫光股份/新华三实体档案</strong>；可锚定的 KB 材料为<code>国产算力替代</code>概念与<code>全球AI算力产业链中外对标纪要</code>。</blockquote>
+<h4>风险复核与补充检验</h4>
+<blockquote>复核方法：对照国产算力替代与全球 AI 算力产业链中外对标纪要，复核原报告对紫光 / 新华三的竞争位次与风险判定。</blockquote>
 <ul>
-<li><strong>数据覆盖缺口（元风险）</strong>：KB 无紫光实体，本文风险判定主要依赖 2025 年报+IDC 份额+公开报道，KB 仅提供&quot;制裁 1:4 国产配套&quot;&quot;信创合规&quot;等方向性支撑，<strong>缺乏针对紫光/新华三的 KB 深度反方观点</strong>。</li>
-<li><strong>AI 服务器地位弱于原写（KB 修正）</strong>：<code>全球AI算力产业链中外对标纪要</code>国内格局明确为&quot;华为系占比约 30%、浪潮信息占比超 30%、华勤约 10%，<strong>曙光、新华三亦具备相关能力</strong>&quot;。即新华三在 AI 服务器出货口径上<strong>并非领跑者</strong>，而是与曙光并列的&quot;具备能力者&quot;；原报告&quot;与华为并立双雄&quot;措辞偏高，华为/浪潮竞争风险应上调为&quot;份额追赶压力&quot;而非单纯价格战。</li>
-<li><strong>重资产折旧侵蚀利润（KB 原文风险）</strong>：同一纪要预警&quot;景气度下行期的<strong>巨额折旧将侵蚀利润</strong>&quot;。紫光股份作为 ICT 重资产整合商（服务器/交换机产能），在算力 capex 周期性回落时面临折旧压力，与原&quot;净利率偏低（≈1.7%）&quot;风险形成叠加。</li>
-<li><strong>高端 GPU 供给双面性（方向确认）</strong>：<code>国产算力替代</code>的&quot;1:4 国产配套&quot;逻辑在利好紫光国产算力交付的同时，也反向确认其<strong>受高端 GPU（含特供版）供给约束</strong>——这是真实的供给侧风险，非单纯推测。</li>
+<li><strong>数据覆盖边界</strong>：本文定量结论主要依赖 2025 年报、IDC 份额与公开报道，外部针对紫光 / 新华三的独立深度反方拆解较少，需持续以定期报告校验。</li>
+<li><strong>AI 服务器竞争位次审慎修正</strong>：行业对标纪要显示国内格局为“华为系占比约 30%、浪潮信息占比超 30%、华勤约 10%，<strong>曙光、新华三亦具备相关能力</strong>”。即新华三在 AI 服务器出货口径上<strong>并非绝对领跑者</strong>，而是与曙光并列的追赶梯队；华为 / 浪潮竞争压力应视为持续的份额追赶压力，而非单纯价格战。</li>
+<li><strong>重资产折旧侵蚀利润</strong>：行业纪要预警“景气度下行期的<strong>巨额折旧将侵蚀利润</strong>”。紫光股份作为 ICT 重资产整合商，在算力 CAPEX 周期性回落时面临折旧压力，与净利率偏低（≈1.7%）形成叠加。</li>
+<li><strong>高端 GPU 供给双面性</strong>：“1:4 国产配套”逻辑在利好国产算力交付的同时，也反向确认其<strong>受高端 GPU（含特供版）供给约束</strong>——这是真实的供给侧风险。</li>
 </ul>
-<p><strong>结论</strong>：紫光的核心风险（高端 GPU 依赖、华为/浪潮竞争、净利率低）在 KB 中获得方向性支撑，且 KB 进一步提示了&quot;新华三 AI 服务器非绝对领先&quot;与&quot;重资产折旧&quot;两个被原报告低估的维度；但 KB 零实体覆盖意味着定量风险仍需以最新财报/份额数据持续验证。</p>
-<h3>第八章：分析方法说明</h3>
+<p><strong>结论</strong>：紫光的核心风险（高端 GPU 依赖、华为 / 浪潮竞争、净利率低）逻辑明确，同时需特别警惕“AI 服务器并非绝对领跑”与“重资产折旧”两项压力，持续以财报和份额数据验证。</p>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>八条国产替代核心驱动因素定义</h4>
 <ol>
 <li><strong>地缘断供倒逼</strong>：国际技术封锁/供应链中断迫使下游寻求国产替代。</li>
@@ -2579,11 +2586,11 @@ SoC 出货与产品结构改善
 </ol>
 <h4>数据来源与交叉验证</h4>
 <ul>
-<li><strong>GitHub 知识库</strong> <code>Annettehub/ai-investing</code>：<code>02-kb/concepts/L2-芯片层/地缘政治/国产算力替代</code>（制裁 1:4 国产配套、国产算力梯队）、<code>02-kb/snapshot.md</code>（G1 AI CAPEX、S2 先进制造）、<code>02-kb/entities/688372-伟测科技.md</code>（提及紫光为客户）。</li>
-<li><strong>公开信息</strong>：紫光股份 2025 年报（营收 967.48 亿、归母 16.86 亿、新华三 759.81 亿）、IDC 份额、中证/中国网/经济周刊报道（2026-04）。</li>
-<li><strong>交叉验证结论</strong>：知识库&quot;国产算力替代处于政策强制+需求拉动窗口期&quot;判断，与紫光股份政企业务 +48.84%、智算中心 48 个的公开数据一致；自研 CPO 量产与知识库 <code>光互联大迁徙</code> 所述 CPO 2026–2029 进入高端交换机主方案节奏吻合。</li>
+<li><strong>产业链专题研究</strong>：国产算力替代格局梳理（“1:4 国产配套”与服务器梯队对标）、AI 算力 CAPEX 及光互联 CPO 演进研究。</li>
+<li><strong>公开信息</strong>：紫光股份 2025 年报（营收 967.48 亿、归母 16.86 亿、新华三 759.81 亿）、IDC 份额、中证 / 中国网 / 经济周刊报道（2026-04）。</li>
+<li><strong>交叉验证结论</strong>：国产算力替代窗口期判断与紫光股份政企业务 +48.84%、智算中心 48 个的公开数据一致；自研 CPO 量产进展与行业 CPO 2026–2029 进入高端交换机主方案节奏吻合。</li>
 </ul>
-<blockquote>注：本分析不含投资建议。紫光股份规模大但净利率偏低，且高端 GPU 供给受地缘约束，需持续跟踪国产算力产能（知识库 G1/S2 假设）兑现节奏。</blockquote></div>
+<blockquote>注：本分析不含投资建议。紫光股份规模大但净利率偏低，且高端 GPU 供给受地缘约束，需持续跟踪国产算力产能兑现节奏。</blockquote></div>
         </article>
 <article class="view research-article" id="weice">
           <div class="article-head">
@@ -2602,9 +2609,9 @@ SoC 出货与产品结构改善
             <div class="quote-kpi"><span>目前至年底空间</span><strong>+39.6%</strong></div>
             <div class="quote-kpi"><span>本期推荐指数</span><strong>7.1</strong></div>
           </div>
-          <div class="markdown-body"><h2>（688372.SH）AI 国产赛道投研分析报告</h2>
-<blockquote>分析时间：2026-08-01 | 分析基准：2026 年 | 性质：纯研究分析，不含投资建议</blockquote>
-<blockquote>数据来源：GitHub 知识库 <code>Annettehub/ai-investing</code>（实体档案 <code>02-kb/entities/688372-伟测科技.md</code>、概念库、snapshot）、伟测科技 2025 年年报、机构调研纪要（财联社 2026-04-23）、知识星球「半导体大佬的会议室」（吴梓豪）</blockquote>
+          <div class="markdown-body"><h2>（688372.SH）驱动因素分析 2026 年</h2>
+<blockquote><strong>分析日期</strong>：2026-08-01 ｜ <strong>分析基准</strong>：2026 年 ｜ <strong>声明</strong>：纯研究分析，不构成投资建议</blockquote>
+<blockquote><strong>资料口径</strong>：公司 2025 年年报、机构调研纪要（财联社 2026-04-23）、半导体国产替代专题梳理及吴梓豪「半导体大佬的会议室」观点。</blockquote>
 <hr>
 <h3>第一章：产业链位置拆解</h3>
 <p>伟测科技是 <strong>独立第三方集成电路测试服务商</strong>（不属于芯片原厂/Fabless，亦非封测一体厂），处于半导体制造链条中&quot;晶圆制造→测试→封装→测试→整机&quot;的关键验证环节。</p>
@@ -2644,14 +2651,14 @@ SoC 出货与产品结构改善
 <h3>第三章：核心驱动因素分析</h3>
 <h4>因素 3：国产能力成熟（✅ 强相关）</h4>
 <p><strong>测试服务能力成熟</strong>：伟测 2025 年晶圆测试（CP）收入 8.61 亿元（+40.12%，占 54.7%）、芯片成品测试（FT）收入 6.33 亿元（+72.66%，占 40.22%），并具备 SLT 系统级测试、老化测试全流程能力。测试芯片类型覆盖 CPU/GPU/AI 芯片/存储/射频等全谱系，制程覆盖 12/8/6 英寸，2025 年高端业务占比达 71%。</p>
-<p><strong>设备端国产替代红利</strong>：上游测试机长期由爱德万/泰瑞达垄断，分选机由东京精密等主导。随着长川科技、华峰测控等国产设备成熟，伟测作为测试服务商可获更低设备采购成本与更快交付（知识库 <code>国产替代全景</code>：量测/检测国产化率约 10–20%，封测设备国产化推进中）。公司 2025 年完成可转债发行募资，集中用于采购高端测试设备与厂房建设，体现&quot;国产产能扩张+设备国产替代&quot;的双重逻辑。</p>
-<blockquote>吴梓豪观点呼应：知识星球提及&quot;目前整个量测检测，以 28nm 这个…&quot;#656，指向国产量测检测能力正在 28nm 节点形成突破；伟测作为第三方测试龙头，直接承接该能力成熟带来的需求外溢。</blockquote>
+<p><strong>设备端国产替代红利</strong>：上游测试机长期由爱德万/泰瑞达垄断，分选机由东京精密等主导。随着长川科技、华峰测控等国产设备成熟，伟测作为测试服务商可获更低设备采购成本与更快交付（行业梳理显示量测 / 检测国产化率约 10–20%，封测设备国产化推进中）。公司 2025 年完成可转债发行募资，集中用于采购高端测试设备与厂房建设，体现&quot;国产产能扩张+设备国产替代&quot;的双重逻辑。</p>
+<blockquote>行业观点呼应：吴梓豪在专题讨论中提及“目前整个量测检测，以 28nm 这个……”节点，指向国产量测检测能力正在 28nm 节点形成突破；伟测作为第三方测试龙头，直接承接该能力成熟带来的需求外溢。</blockquote>
 <h4>因素 4：近水楼台（✅ 强相关）</h4>
 <p><strong>国产 AI 芯片产能扩张直接拉动</strong>：2025 年被伟测定位为&quot;国产算力起步年&quot;。据机构调研纪要（财联社 2026-04-23），公司 2025 年算力类收入占比 20%，较 2024 年提升 13.6 个百分点；车规类收入从九千多万增至 2.2 亿元（+约 130%）。国产 AI 芯片（寒武纪、海光、紫光、昇腾生态）对测试要求更高（单颗测试时间更长、增加老化/系统级测试），拉长测试环节价值量。</p>
 <p><strong>本土服务响应壁垒</strong>：公司已在上海（总部）、无锡（三期）、南京、深圳、天津布局研发测试基地，贴近长三角/珠三角/京津冀客户群。独立第三方属性使其可同时服务数百家设计公司，规避封测一体厂的&quot;自产自测&quot;利益冲突，成为国产芯片设计公司的首选中立测试伙伴。</p>
-<blockquote>吴梓豪观点（来源：半导体大佬的会议室，#560）：&quot;刚好回答了其他会员问了兆亿跟伟测&quot;——侧面印证知识星球对伟测作为国产测试配套方的关注，但内容未深度展开，本分析据此标注为弱证据。</blockquote>
+<blockquote>行业观点参考（「半导体大佬的会议室」）：吴梓豪在问答中曾简短提及伟测作为国产测试配套方的关注度，但未作深度展开，本分析据此标注为弱证据。</blockquote>
 <hr>
-<h3>第四章：客户/供应商清单</h3>
+<h3>第四章：客户 / 供应商清单</h3>
 <h4>核心客户（按公开披露结构）</h4>
 <div class="table-wrap"><table class="cols-5">
 <colgroup><col style="width:188px"><col style="width:300px"><col style="width:300px"><col style="width:300px"><col style="width:195px"></colgroup>
@@ -2689,7 +2696,7 @@ SoC 出货与产品结构改善
 <colgroup><col style="width:220px"><col style="width:92px"><col style="width:560px"></colgroup>
 <thead><tr><th>受益场景</th><th>确定性</th><th>依据</th></tr></thead>
 <tbody>
-<tr><td>国产算力芯片测试需求增长</td><td>高</td><td>字节等云厂 2026 年国产芯片采购预算高增（知识库：字节国产芯片采购 250–300 亿给寒武纪、220–230 亿给昇腾），直接拉动测试</td></tr>
+<tr><td>国产算力芯片测试需求增长</td><td>高</td><td>字节等云厂 2026 年国产芯片采购预算高增（公开及行业调研口径：国产算力芯片采购规模达数百亿元级别），直接拉动测试</td></tr>
 <tr><td>车规芯片测试放量</td><td>高</td><td>2025 车规收入 2.2 亿，2026 新能源车智能化持续</td></tr>
 <tr><td>先进封装测试（CP 侧）</td><td>中高</td><td>先进封装 CoWoS-like 提升 CP 测试复杂度；但受 BIS 新规对部分先进节点 CP 的影响（2025 初生效）</td></tr>
 <tr><td>设备国产替代降本</td><td>中</td><td>长川/华峰成熟需时间，短期仍依赖进口设备</td></tr>
@@ -2718,7 +2725,7 @@ SoC 出货与产品结构改善
 <thead><tr><th>维度</th><th>伟测科技</th><th>长电科技</th><th>华天科技</th></tr></thead>
 <tbody>
 <tr><td>S(优势)</td><td>第三方中立、高端测试占比 71%、客户广</td><td>封测规模全球前列、先进封装强</td><td>成本优势、产能大</td></tr>
-<tr><td>W(劣势)</td><td>上游测试机进口依赖、规模小于封测巨头、KB 深度覆盖不足（实体档案自标&quot;数据不足&quot;）</td><td>测试非独立、与封装绑定</td><td>高端测试能力弱</td></tr>
+<tr><td>W(劣势)</td><td>上游测试机进口依赖、规模小于封测巨头、公开深度产业链调研相对有限</td><td>测试非独立、与封装绑定</td><td>高端测试能力弱</td></tr>
 <tr><td>O(机会)</td><td>国产算力/车规测试爆发、设备国产替代</td><td>先进封装订单饱满</td><td>成熟制程封测回暖</td></tr>
 <tr><td>T(威胁)</td><td>封测厂向下延伸独立测试</td><td>自身测试内部化</td><td>价格竞争</td></tr>
 </tbody></table></div>
@@ -2731,26 +2738,26 @@ SoC 出货与产品结构改善
 <thead><tr><th>类型</th><th>事项</th><th>时间窗口</th><th>与公司的关联</th><th>来源</th></tr></thead>
 <tbody>
 <tr><td>🟢 机会</td><td>国产芯片产能扩张</td><td>短期–中期</td><td>测试需求增长确定性高</td><td>年报/调研</td></tr>
-<tr><td>🟢 机会</td><td>先进封装 CP 测试需求</td><td>中期</td><td>技术壁垒与 ASP 提升</td><td>知识库概念</td></tr>
+<tr><td>🟢 机会</td><td>先进封装 CP 测试需求</td><td>中期</td><td>技术壁垒与 ASP 提升</td><td>行业研究</td></tr>
 <tr><td>🟢 机会</td><td>车规芯片测试</td><td>短期–中期</td><td>收入已从 0.9 亿→2.2 亿</td><td>调研纪要</td></tr>
 <tr><td>🔴 风险</td><td>封测一体化厂切入独立测试</td><td>中期</td><td>长电/通富向下延伸</td><td>推测</td></tr>
 <tr><td>🔴 风险</td><td>上游测试机进口依赖/制裁</td><td>中期</td><td>前五供应商占 64.65%</td><td>年报</td></tr>
 <tr><td>🔴 风险</td><td>BIS 新规对先进节点 CP 限制</td><td>短期</td><td>2025 已现 CP 占比下降</td><td>调研纪要</td></tr>
 </tbody></table></div>
 <hr>
-<h4>第七章补：核心风险的知识库双重检验</h4>
-<blockquote>双重检验方法：返回知识库 <code>Annettehub/ai-investing</code> 的伟测科技实体档案（<code>02-kb/entities/688372-伟测科技.md</code>）与概念库，逐一比对本文风险判定。</blockquote>
+<h4>风险复核与补充检验</h4>
+<blockquote>复核方法：对照半导体产业链专题与公司财报披露边界，逐一复核本文风险判定与数据充分性。</blockquote>
 <div class="table-wrap"><table class="cols-4">
-<colgroup><col style="width:300px"><col style="width:170px"><col style="width:560px"><col style="width:340px"></colgroup>
-<thead><tr><th>风险点</th><th>本文初判</th><th>知识库复核结论</th><th>处置</th></tr></thead>
+<colgroup><col style="width:328px"><col style="width:170px"><col style="width:538px"><col style="width:340px"></colgroup>
+<thead><tr><th>风险点</th><th>本文初判</th><th>复核结论</th><th>处置</th></tr></thead>
 <tbody>
-<tr><td>封测一体化厂切入独立测试</td><td>T（中期）</td><td>实体档案<code>风险提示（反方证据）</code>明列「封测厂切入竞争｜中｜长电/通富可能向下延伸」，方向一致</td><td>维持；预警信号取&quot;封测厂测试收入占比提升&quot;</td></tr>
-<tr><td>上游测试机进口依赖/制裁</td><td>T（中期）</td><td>实体档案供应商&quot;爱德万&quot;标注为【推测】，KB 未确认具体型号占比；与年报&quot;前五供应商 64.65%&quot;可互证&quot;依赖高&quot;，但&quot;爱德万/泰瑞达具体占比&quot;为推断</td><td>维持，但将&quot;爱德万/泰瑞达&quot;具体归因降级为&quot;进口高端测试机&quot;</td></tr>
-<tr><td>知识库数据充分性</td><td>未单列</td><td>实体档案<code>风险提示</code>首条即「本地知识库数据不足｜高｜知识星球仅提及未深度分析」</td><td><strong>新增为元风险</strong>：本文对伟测的判定主要依赖 2025 年报+调研，KB 深度观点稀缺</td></tr>
-<tr><td>先进封装测试能力/客户集中度/产能利用率</td><td>据年报引用</td><td>实体档案<code>待验证</code>清单明确列：CP/FT 营收结构、核心客户名单及集中度、先进封装测试能力及技术壁垒、产能利用率和新产能投放——均&quot;需查财报/待验证&quot;</td><td><strong>新增数据质量提示</strong>：上述指标虽取自年报，但 KB 提醒须以财报原文交叉验证，避免引用口径偏差</td></tr>
+<tr><td>封测一体化厂切入独立测试</td><td>T（中期）</td><td>长电 / 通富等封测巨头可能向下延伸测试业务，方向一致</td><td>维持；预警信号取“封测厂测试收入占比提升”</td></tr>
+<tr><td>上游测试机进口依赖 / 制裁</td><td>T（中期）</td><td>年报披露前五供应商占比 64.65% 印证集中度高，但具体海外机型占比属行业推断</td><td>维持，并将具体品牌归因审慎表述为“进口高端测试机”</td></tr>
+<tr><td>外部深度研究覆盖度</td><td>未单列</td><td>专题讨论中仅简短提及、缺乏深度拆解</td><td><strong>新增为数据边界提示</strong>：本文判定主要依赖 2025 年报与机构调研</td></tr>
+<tr><td>先进封装测试能力 / 客户集中度 / 产能利用率</td><td>据年报引用</td><td>CP/FT 营收结构、核心客户集中度及新产能投放节奏仍需持续跟踪财报原文</td><td><strong>新增跟踪项</strong>：后续结合 2026 中报与调研纪要交叉校验</td></tr>
 </tbody></table></div>
-<p><strong>结论</strong>：伟测的核心风险（封测厂内部化、设备进口依赖）获 KB 支持且方向一致；但 KB 自身标注&quot;数据不足 + 多处待验证&quot;，意味着本报告对伟测的利好（国产算力测试爆发）同样缺乏 KB 深度佐证，需以 2026 中报/调研继续验证。</p>
-<h3>第八章：分析方法说明</h3>
+<p><strong>结论</strong>：伟测的核心风险（封测厂内部化、设备进口依赖）方向清晰；但外部深度产业链佐证相对有限，国产算力测试放量节奏需以 2026 中报与机构调研持续验证。</p>
+<h3>第八章：分析方法与资料说明</h3>
 <h4>八条国产替代核心驱动因素定义</h4>
 <ol>
 <li><strong>地缘断供倒逼</strong>：国际技术封锁/供应链中断迫使下游寻求国产替代。</li>
@@ -2764,12 +2771,12 @@ SoC 出货与产品结构改善
 </ol>
 <h4>数据来源与交叉验证</h4>
 <ul>
-<li><strong>GitHub 知识库</strong> <code>Annettehub/ai-investing</code>：<code>02-kb/entities/688372-伟测科技.md</code>（实体档案，含产业链图谱与因素归属初判）、<code>02-kb/concepts/L2-芯片层/地缘政治/国产替代全景</code>（设备国产化率）、<code>02-kb/snapshot.md</code>（G1/S2 假设层）、<code>02-kb/entities/兆易创新.md</code>（提及 #560 伟测）。</li>
-<li><strong>公开信息</strong>：伟测科技 2025 年年报（营收 15.75 亿、归母净利 3.03 亿）、财联社机构调研纪要（2026-04-23，王沛回应）。</li>
-<li><strong>吴梓豪观点</strong>：知识星球 #560、#656 提及伟测/量测检测，但内容未深度展开，仅作弱证据引用。</li>
-<li><strong>交叉验证结论</strong>：公开年报数据与知识库实体档案的产业定位判断一致（独立第三方测试龙头、受益国产算力）；上游设备进口依赖在年报（前五供应商 64.65%）与知识库（量测检测国产化率 10–20%）相互印证。</li>
+<li><strong>产业链专题研究</strong>：半导体国产替代设备环节梳理（量测 / 检测国产化率约 10–20%）及 AI CAPEX 产业链研究框架。</li>
+<li><strong>公开信息</strong>：伟测科技 2025 年年报（营收 15.75 亿、归母净利 3.03 亿）、财联社机构调研纪要（2026-04-23）。</li>
+<li><strong>行业观点参考</strong>：吴梓豪「半导体大佬的会议室」曾简短提及伟测与 28nm 量测检测，未作深度展开，仅作弱证据引用。</li>
+<li><strong>交叉验证结论</strong>：公开年报数据与独立第三方测试龙头定位一致；上游设备进口依赖在年报（前五供应商 64.65%）与行业设备国产化率（10–20%）之间相互印证。</li>
 </ul>
-<blockquote>注：本分析不包含投资建议，所有结论基于公开信息与知识库推断，部分供应商/客户占比为基于行业常识的合理推断，已在文中标注。</blockquote></div>
+<blockquote>注：本分析不包含投资建议，所有结论基于公开信息与行业研究归纳，部分供应商 / 客户结构为基于行业常识的合理推断，已在文中标注。</blockquote></div>
         </article>
     </main>
   </div>

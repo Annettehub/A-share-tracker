@@ -68,14 +68,31 @@ def ranked_metric(value: object, kind: str, rank: object | None) -> str:
 
 
 def format_source_note(value: object, recommendation_score: object) -> str:
-    """Render the score and each dated research update on separate dashboard lines."""
-    note = html.escape(str(value))
-    updates = re.sub(
-        r"(一更：|二更：|三更：)",
-        lambda match: match.group(0) if match.start() == 0 else f"<br>{match.group(0)}",
-        note,
+    """Render the recommendation score and date-tagged historical research excerpts."""
+    note = html.escape(str(value)).strip()
+    label_map = {
+        "一更：": '<span class="ver-tag">07.17 一更</span>',
+        "二更：": '<span class="ver-tag">08 月二更</span>',
+        "三更：": '<span class="ver-tag ver-latest">09.07 三更</span>',
+    }
+    has_markers = bool(re.search(r"一更：|二更：|三更：", note))
+    if not has_markers:
+        updates = f'<div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>{note}</div>'
+    else:
+        parts = re.split(r"(一更：|二更：|三更：)", note)
+        lines = []
+        if parts[0].strip():
+            lines.append(f'<div class="excerpt-line"><span class="ver-tag">08 月摘录</span>{parts[0].strip()}</div>')
+        for idx in range(1, len(parts), 2):
+            marker = parts[idx]
+            body = parts[idx + 1].strip() if idx + 1 < len(parts) else ""
+            if body:
+                lines.append(f'<div class="excerpt-line">{label_map[marker]}{body}</div>')
+        updates = "".join(lines)
+    return (
+        f'<div class="excerpt-head"><strong>本期推荐指数：{float(recommendation_score):.1f}</strong>'
+        f'<span class="excerpt-date-chip">截至 2026-09-07 观点</span></div>{updates}'
     )
-    return f"本期推荐指数：{float(recommendation_score):.1f}<br>{updates}"
 
 
 def summarize_validation(market_data: dict) -> str:
@@ -296,6 +313,12 @@ th.baseline, td.baseline { background: var(--baseline); }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { background: #dce8e5; }
 .metric-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
+.excerpt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.excerpt-head strong { color: var(--ink); font-size: 13px; }
+.excerpt-date-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #edf2f0; color: #475a5e; font-size: 11px; font-weight: 600; }
+.excerpt-line { margin-top: 5px; line-height: 1.55; }
+.ver-tag { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 4px; background: #eef1f3; color: #3d4f54; font-size: 11px; font-weight: 700; vertical-align: baseline; }
+.ver-tag.ver-latest { background: #e3f1ee; color: #084d49; }
 .quote-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf9; }
 .quote-kpi span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .quote-kpi strong { font-size: 16px; color: var(--ink); }
@@ -649,7 +672,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           </table>
         </div>
         <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
-        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（括号/副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」，不代表投资建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
+        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」；右侧摘录中提及的价格区间均为对应日期标签时的历史观点，不代表当前收盘价下的买卖建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
       </section>
 
       {company_views}
