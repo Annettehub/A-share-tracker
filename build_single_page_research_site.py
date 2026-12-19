@@ -64,7 +64,7 @@ def ranked_metric(value: object, kind: str, rank: object | None) -> str:
     text = html.escape(str(value))
     if rank in {1, 2, 3}:
         return f'<span class="rank-badge rank-{kind}-{rank}">{text}</span>'
-    return text
+    return f'<span class="num-plain">{text}</span>'
 
 
 def format_source_note(value: object, recommendation_score: object) -> str:
@@ -90,17 +90,13 @@ def format_source_note(value: object, recommendation_score: object) -> str:
                 lines.append(f'<div class="excerpt-line">{label_map[marker]}{body}</div>')
         updates = "".join(lines)
     return (
-        f'<div class="excerpt-head"><strong>本期推荐指数：{float(recommendation_score):.1f}</strong>'
+        f'<div class="excerpt-head"><strong>推荐指数 {float(recommendation_score):.1f}</strong>'
         f'<span class="excerpt-date-chip">截至 2026-09-07 观点</span></div>{updates}'
     )
 
 
 def summarize_validation(market_data: dict) -> str:
-    """按每只标的的校验字段汇总，而不是对 validation 长文本做关键词匹配。
-
-    旧实现匹配“校验源不可用”，但该短语属于固定说明文字、每次都会出现，
-    导致页面永远显示“东方财富暂未返回”。
-    """
+    """按每只标的的校验字段汇总，避免对 validation 固定前缀误匹配。"""
     quotes = list((market_data.get("quotes") or {}).values())
     if not quotes:
         return "无行情数据"
@@ -137,68 +133,32 @@ def quote_day_label(companies: list[dict]) -> str:
     return "当前"
 
 
-def load_weekly_observations() -> dict | None:
-    if not WEEKLY_OBSERVATIONS.exists():
-        return None
-    return json.loads(WEEKLY_OBSERVATIONS.read_text(encoding="utf-8"))
+def inject_chapter_anchors(company_id: str, content_html: str) -> tuple[str, list[tuple[str, str]]]:
+    """Add stable anchor ids to chapter <h3> headings and return TOC items."""
+    chapters: list[tuple[str, str]] = []
 
+    def _repl(match: re.Match[str]) -> str:
+        inner = match.group(1).strip()
+        plain = re.sub(r"<[^>]+>", "", inner).strip()
+        if not plain:
+            return match.group(0)
+        idx = len(chapters) + 1
+        anchor = f"{company_id}-sec-{idx}"
+        short = re.sub(r"^第[一二三四五六七八九十]+章[：:\s]*", "", plain).strip() or plain
+        label = f"{idx}. {short}"
+        chapters.append((anchor, label))
+        return f'<h3 id="{anchor}" class="chapter-heading">{inner}</h3>'
 
-def render_observation_items(items: list[dict], fallback_items: list[str]) -> str:
-    if not items:
-        return "<ul>" + "".join(f"<li>{html.escape(item)}</li>" for item in fallback_items) + "</ul>"
-    rendered = []
-    for item in items:
-        keywords = " / ".join(html.escape(str(keyword)) for keyword in item.get("matched_keywords", [])[:4])
-        source_path = html.escape(str(item.get("source_path", "")))
-        source_url = html.escape(str(item.get("source_url", "")))
-        source_time = html.escape(str(item.get("source_commit_time", ""))[:10])
-        rendered.append(
-            f"""
-            <div class="observation-item">
-              <div class="observation-meta">{source_time} · {keywords}</div>
-              <strong>{html.escape(str(item.get("title", "来源记录")))}</strong>
-              <p>{html.escape(str(item.get("snippet", "")))}</p>
-              <a href="{source_url}" target="_blank" rel="noopener">{source_path}</a>
-            </div>
-            """
-        )
-    return '<div class="observation-list">' + "\n".join(rendered) + "</div>"
-
-
-def render_company_observations(data: dict | None, companies: list[dict]) -> str:
-    fallback = [
-        "公告、业绩预告、机构调研与订单线索",
-        "每周市值相对 2026-07-17 起点变化",
-        "与原始研究假设不一致的新增信息",
-    ]
-    if not data:
-        return "<ul>" + "".join(f"<li>{item}</li>" for item in fallback) + "</ul>"
-
-    groups = data.get("company_observations", {})
-    blocks = []
-    for company in companies:
-        items = groups.get(company["name"], [])
-        if not items:
-            continue
-        blocks.append(
-            f"""
-            <div class="company-observation-group">
-              <h4>{html.escape(company["name"])}</h4>
-              {render_observation_items(items, [])}
-            </div>
-            """
-        )
-    if not blocks:
-        return "<ul>" + "".join(f"<li>{item}</li>" for item in fallback) + "</ul>"
-    return "\n".join(blocks)
+    updated = re.sub(r"<h3>(第[一二三四五六七八九十]+章.*?)</h3>", _repl, content_html)
+    return updated, chapters
 
 
 def dashboard_company_cell(company: dict) -> str:
     name = html.escape(str(company["name"]))
     code = html.escape(str(company["code"]))
     if company.get("content"):
-        return f'<a href="#{company["id"]}" data-target="{company["id"]}">{name}</a><span>{code}</span>'
-    return f'<strong class="plain-company">{name}</strong><span>{code}</span>'
+        return f'<a class="company-link" href="#{company["id"]}" data-target="{company["id"]}">{name}</a><span class="ticker-mono">{code}</span>'
+    return f'<strong class="company-link">{name}</strong><span class="ticker-mono">{code}</span>'
 
 
 def apply_market_data(companies: list[dict]) -> dict | None:
@@ -218,8 +178,6 @@ def apply_market_data(companies: list[dict]) -> dict | None:
         company["space"] = pct((float(company["year_end_market_cap"]) - current_cap) / current_cap * 100)
         if quote.get("drawdown_from_recent_high_pct") is not None:
             company["drawdown_from_recent_high"] = pct(float(quote["drawdown_from_recent_high_pct"]))
-            company["recent_high_price"] = float(quote.get("recent_high_price", 0))
-            company["recent_high_date"] = quote.get("recent_high_date", "")
         company["quote_time"] = quote.get("quote_time", "")
     return data
 
@@ -227,187 +185,1076 @@ def apply_market_data(companies: list[dict]) -> dict | None:
 def base_css() -> str:
     return """
 :root {
-  --bg: #f6f7f4;
-  --paper: #ffffff;
-  --ink: #172124;
-  --muted: #58666b;
-  --line: #d7dedb;
-  --line-strong: #aab7b5;
-  --teal: #0d6f68;
-  --teal-dark: #084d49;
-  --gold: #b2762b;
-  --blue: #2d5f94;
-  --baseline: #ecefed;
-  --shade: #eef2f0;
+  --pw-canvas: #fbfaf7;
+  --pw-paper: #fffdf8;
+  --pw-paper-2: #f5f1ea;
+  --pw-paper-2-glass: rgba(245, 241, 234, 0.78);
+  --pw-line: #e9e2d8;
+  --pw-line-strong: #d7cdc0;
+  --pw-ink: #17141d;
+  --pw-ink-soft: #34303d;
+  --pw-muted: #686472;
+  --pw-info: #8a8492;
+  --pw-violet: #7257e8;
+  --pw-violet-hover: #6245d7;
+  --pw-violet-soft: #f0ecff;
+  --pw-violet-border: rgba(114, 87, 232, 0.28);
+  --pw-violet-bg-tint: rgba(114, 87, 232, 0.055);
+  --pw-highlight: #fef08a;
+  --pw-baseline: #f7f3ec;
+  --pw-shadow-xs: 0 1px 2px rgba(23, 20, 29, 0.05);
+  --pw-shadow-sm: 0 1px 3px rgba(23, 20, 29, 0.08), 0 1px 2px -1px rgba(23, 20, 29, 0.06);
+  --pw-shadow-pop: 0 14px 40px rgba(23, 20, 29, 0.14);
+  --pw-font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --pw-font-serif: "DM Serif Display", Georgia, "Songti SC", serif;
+  --pw-font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html.dark {
+  --pw-canvas: #121019;
+  --pw-paper: #1b1724;
+  --pw-paper-2: #241f2e;
+  --pw-paper-2-glass: rgba(27, 23, 36, 0.82);
+  --pw-line: #302a3d;
+  --pw-line-strong: #433b54;
+  --pw-ink: #fbfaf7;
+  --pw-ink-soft: #dcd6e6;
+  --pw-muted: #b8b1c4;
+  --pw-info: #8f879c;
+  --pw-violet: #a995ff;
+  --pw-violet-hover: #c0b1ff;
+  --pw-violet-soft: rgba(169, 149, 255, 0.16);
+  --pw-violet-border: rgba(169, 149, 255, 0.34);
+  --pw-violet-bg-tint: rgba(169, 149, 255, 0.08);
+  --pw-baseline: #201b2a;
+  --pw-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --pw-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --pw-shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55);
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
   margin: 0;
-  font-family: "Inter", "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  letter-spacing: 0;
+  font-family: var(--pw-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--pw-canvas);
+  color: var(--pw-ink);
+  -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-.stale-warning { color: #b4232a; font-weight: 600; }
-.app { min-height: 100vh; display: grid; grid-template-columns: 286px minmax(0, 1fr); }
-.sidebar {
-  position: sticky; top: 0; height: 100vh; padding: 22px 18px; overflow: auto;
-  background: #102426; color: #f4faf8; border-right: 1px solid #0b1b1d;
+button, input { font-family: inherit; }
+
+/* App Shell: Podwise warm stone left rail + cream canvas */
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
 }
-.brand { display: grid; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.16); margin-bottom: 18px; }
-.brand strong { font-size: 18px; line-height: 1.35; }
-.brand span { color: #b7cbc7; font-size: 12px; line-height: 1.5; }
-.nav-section-title { margin: 18px 0 8px; font-size: 12px; color: #9fbbb6; text-transform: uppercase; }
-.nav-main, .nav-company { display: grid; gap: 3px; padding: 10px 11px; border-radius: 6px; color: #edf7f4; }
-.nav-main:hover, .nav-company:hover, .active { background: rgba(255,255,255,.09); }
-.nav-company small { color: #a8c0bb; font-size: 11px; line-height: 1.35; }
-.content { min-width: 0; padding: 28px 34px 56px; }
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 12px;
+  background: var(--pw-paper-2);
+  border-right: 1px solid var(--pw-line);
+  overflow: hidden;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 12px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 7px;
+  background: var(--pw-violet);
+  color: #fbfaf7;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--pw-shadow-xs);
+}
+.brand-text { min-width: 0; }
+.brand-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pw-ink);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.brand-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--pw-info);
+  line-height: 1.3;
+  margin-top: 1px;
+}
+.nav-group { display: grid; gap: 2px; }
+.nav-divider { height: 1px; background: var(--pw-line); margin: 10px 6px; }
+.nav-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pw-info);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nav-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 2px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  scrollbar-width: thin;
+}
+.nav-main, .nav-company {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 35px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: var(--pw-muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background .12s ease, color .12s ease;
+}
+.nav-main:hover, .nav-company:hover {
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+}
+.nav-main.active, .nav-company.active {
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+  font-weight: 600;
+  box-shadow: var(--pw-shadow-xs);
+}
+.nav-main svg { width: 15px; height: 15px; flex: 0 0 15px; opacity: .78; }
+.nav-main.active svg { color: var(--pw-violet); opacity: 1; }
+.nav-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pw-violet-soft);
+  color: var(--pw-violet);
+  font-family: var(--pw-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.nav-company { justify-content: space-between; gap: 6px; }
+.nav-company-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--pw-line-strong);
+  flex: 0 0 5px;
+}
+.nav-company.active .nav-dot { background: var(--pw-violet); }
+.nav-company-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-company-space {
+  font-family: var(--pw-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--pw-info);
+  flex: 0 0 auto;
+}
+.sidebar-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pw-line);
+  display: grid;
+  gap: 8px;
+}
+.status-card {
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pw-violet-border);
+  background: var(--pw-violet-bg-tint);
+  display: grid;
+  gap: 3px;
+}
+.status-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pw-violet);
+}
+.status-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pw-violet);
+  color: #fbfaf7;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.status-card small {
+  font-size: 11px;
+  color: var(--pw-muted);
+  font-family: var(--pw-font-mono);
+}
+
+/* Podwise 3-way segmented theme toggle */
+.theme-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+  background: rgba(233, 226, 216, 0.65);
+}
+html.dark .theme-switch { background: rgba(48, 42, 61, 0.7); }
+.theme-btn {
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.theme-btn:hover { color: var(--pw-ink); }
+.theme-btn.active {
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+  font-weight: 600;
+  box-shadow: var(--pw-shadow-xs);
+}
+
+/* Main Column & Translucent Topbar */
+.main-col { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 48px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--pw-paper-2-glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--pw-line);
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.circle-back {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--pw-shadow-xs);
+  transition: background .12s ease, border-color .12s ease;
+}
+.circle-back:hover { background: var(--pw-paper-2); border-color: var(--pw-line-strong); }
+.circle-back[hidden] { display: none; }
+.topbar-crumb {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pw-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--pw-muted);
+  white-space: nowrap;
+}
+.topbar-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  font-family: var(--pw-font-mono);
+  font-size: 11px;
+  color: var(--pw-ink-soft);
+}
+.content {
+  min-width: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 28px 64px;
+}
 .view { display: none; }
 .view.active { display: block; }
-.hero, section, .research-article { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 24px; align-items: end; padding: 26px; }
-.eyebrow { margin: 0 0 8px; color: var(--teal-dark); font-size: 13px; font-weight: 700; }
-h1 { margin: 0; font-size: 34px; line-height: 1.18; letter-spacing: 0; }
-h2 { margin: 0; font-size: 24px; line-height: 1.3; }
-.hero p, .section-head p, .note { color: var(--muted); line-height: 1.75; margin: 8px 0 0; }
-.hero-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.metric { padding: 13px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; }
-.metric span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-.metric strong { font-size: 18px; color: var(--ink); }
-section, .research-article { padding: 24px 26px; }
-.section-head, .article-head { display: flex; justify-content: space-between; gap: 18px; align-items: end; margin-bottom: 16px; }
-.source-image { display: grid; gap: 12px; }
-.source-image img { width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; }
-.company-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-.company-card { min-height: 128px; display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; }
-.company-card:hover { border-color: var(--teal); box-shadow: 0 8px 20px rgba(16,36,38,.08); }
-.company-card strong { font-size: 18px; color: var(--teal-dark); }
-.company-card span, .company-card em { color: var(--muted); font-style: normal; font-size: 13px; line-height: 1.5; }
-.card-kicker { color: var(--blue) !important; font-weight: 700; }
-.table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
-table { width: 100%; min-width: 1490px; border-collapse: collapse; background: #fff; table-layout: fixed; }
-.markdown-body .table-wrap { width: fit-content; max-width: 100%; overflow-x: auto; }
-.markdown-body table { width: auto; min-width: 0; max-width: none; table-layout: fixed; }
-.markdown-body th, .markdown-body td { box-sizing: border-box; white-space: normal; overflow-wrap: break-word; word-break: normal; }
-th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; line-height: 1.55; }
-th { color: #173237; background: #e7efed; font-weight: 800; white-space: normal; }
-th.baseline, td.baseline { background: var(--baseline); }
-/* Make room for the research excerpts without changing the dashboard's total width. */
-#dashboard .metric-cell { width: 92px; }
-#dashboard .source-note-cell { width: 460px; }
-#dashboard .table-wrap > table th, #dashboard .table-wrap > table td { vertical-align: middle; }
-/* 横向滚动时固定公司列，避免看不出数据属于哪一行。 */
-#dashboard .table-wrap > table th:first-child, #dashboard .table-wrap > table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--line); }
-#dashboard .table-wrap > table th:first-child { background: #e7efed; z-index: 2; }
-.scroll-hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
-.dashboard-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
-.dashboard-search { flex: 1 1 220px; max-width: 320px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 13px; color: var(--ink); background: #fff; }
-.dashboard-search:focus { outline: 2px solid rgba(13,111,104,.22); border-color: var(--teal); }
-.sort-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.sort-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
-.sort-btn { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
-.sort-btn:hover { border-color: var(--teal); color: var(--teal-dark); }
-.sort-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
-th.sortable { cursor: pointer; user-select: none; }
-th.sortable:hover { background: #dce8e5; }
-.metric-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
-.excerpt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
-.excerpt-head strong { color: var(--ink); font-size: 13px; }
-.excerpt-date-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #edf2f0; color: #475a5e; font-size: 11px; font-weight: 600; }
-.excerpt-line { margin-top: 5px; line-height: 1.55; }
-.ver-tag { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 4px; background: #eef1f3; color: #3d4f54; font-size: 11px; font-weight: 700; vertical-align: baseline; }
-.ver-tag.ver-latest { background: #e3f1ee; color: #084d49; }
-.quote-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf9; }
-.quote-kpi span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
-.quote-kpi strong { font-size: 16px; color: var(--ink); }
-.back-link { display: inline-block; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; color: var(--teal-dark); font-size: 13px; font-weight: 700; white-space: nowrap; }
-.back-link:hover { border-color: var(--teal); background: #eaf4f2; }
-.back-to-top { position: fixed; right: 20px; bottom: 22px; z-index: 10; padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(16,36,38,.92); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(16,36,38,.22); }
-.back-to-top[hidden] { display: none; }
-.mobile-cards { display: none; }
-.m-card { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: grid; gap: 10px; }
-.m-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.m-card-head a { color: var(--teal-dark); font-size: 17px; font-weight: 800; }
-.m-card-head small { color: var(--muted); font-size: 12px; }
-.m-card-track { color: var(--muted); font-size: 12px; margin-top: -6px; }
-.m-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.m-kpi { padding: 8px; border-radius: 6px; background: #f7f9f8; border: 1px solid #e6ecea; }
-.m-kpi span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
-.m-kpi strong { font-size: 14px; color: var(--ink); }
-.m-card details { border-top: 1px dashed var(--line); padding-top: 8px; font-size: 12px; color: #2d3e42; line-height: 1.6; }
-.m-card summary { cursor: pointer; color: var(--teal-dark); font-weight: 700; }
-th.metric-cell, td.metric-cell { text-align: center; vertical-align: middle; }
-th.metric-cell { line-height: 1.25; word-break: keep-all; }
-.rank-badge { display: inline-block; min-width: 68px; padding: 4px 8px; border-radius: 5px; font-weight: 800; text-align: center; line-height: 1.25; }
-.rank-down-1 { background: #ffd7d2; color: #7c1f17; box-shadow: inset 0 0 0 1px #e79a92; }
-.rank-down-2 { background: #ffe4c2; color: #734000; box-shadow: inset 0 0 0 1px #e7b46f; }
-.rank-down-3 { background: #fff0b8; color: #604a00; box-shadow: inset 0 0 0 1px #d9bf4c; }
-.rank-up-1 { background: #cfeeda; color: #07522a; box-shadow: inset 0 0 0 1px #88c99b; }
-.rank-up-2 { background: #dff4df; color: #174f20; box-shadow: inset 0 0 0 1px #9bd29b; }
-.rank-up-3 { background: #edf7d2; color: #405400; box-shadow: inset 0 0 0 1px #c5d77a; }
-td a, .plain-company { display: block; color: var(--teal-dark); font-weight: 800; margin-bottom: 3px; }
-td span { color: var(--muted); font-size: 12px; }
-.weekly { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.monitor-box { padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #fbfcfb; }
-.monitor-box h3 { margin: 0 0 10px; font-size: 16px; }
-.monitor-box ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.75; }
-.observation-list { display: grid; gap: 12px; }
-.observation-item { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.observation-item strong { display: block; color: var(--teal-dark); line-height: 1.45; margin-bottom: 6px; }
-.observation-item p { margin: 0 0 8px; color: #26383c; line-height: 1.65; }
-.observation-item a { color: var(--blue); font-size: 12px; overflow-wrap: anywhere; }
-.observation-meta { color: var(--muted); font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
-.company-observation-group { display: grid; gap: 8px; margin-top: 14px; }
-.company-observation-group:first-child { margin-top: 0; }
-.company-observation-group h4 { margin: 0; color: #14282c; font-size: 15px; }
-.article-head { align-items: start; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.article-summary { margin: 16px 0; padding: 14px; border-left: 4px solid var(--gold); background: #fff8ee; color: #4c3b25; line-height: 1.75; }
-.markdown-body { color: #1b2629; line-height: 1.82; font-size: 15px; }
-.markdown-body h2, .markdown-body h3, .markdown-body h4 { margin: 28px 0 12px; color: #14282c; line-height: 1.35; }
-.markdown-body h2 { font-size: 22px; } .markdown-body h3 { font-size: 18px; } .markdown-body h4 { font-size: 16px; }
-.markdown-body p { margin: 12px 0; }
-.markdown-body blockquote { margin: 14px 0; padding: 12px 14px; border-left: 4px solid var(--teal); background: var(--shade); color: #2f4247; }
-.markdown-body pre { overflow-x: auto; padding: 14px; border-radius: 6px; background: #102426; color: #e9f4f1; line-height: 1.65; font-size: 15px; }
-.markdown-body code { font-family: "Consolas", "SFMono-Regular", monospace; font-size: .92em; }
-.markdown-body :not(pre) > code { padding: 2px 5px; border-radius: 4px; background: #edf1ef; color: #284144; }
-.markdown-body ul, .markdown-body ol { padding-left: 22px; }
-.mobile-bar { display: none; position: sticky; top: 0; z-index: 5; padding: 10px 12px 12px; background: #102426; color: #fff; border-bottom: 1px solid #0b1b1d; box-shadow: 0 8px 22px rgba(16,36,38,.16); }
-.mobile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.mobile-top strong { min-width: 0; font-size: 18px; line-height: 1.35; }
-.mobile-menu-button { flex: 0 0 auto; min-height: 38px; padding: 0 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: #173438; color: #fff; font-size: 14px; font-weight: 700; }
-.mobile-quick { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; scrollbar-width: none; }
-.mobile-quick::-webkit-scrollbar { display: none; }
-.mobile-chip { flex: 0 0 auto; min-height: 36px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: #e9f4f1; background: rgba(255,255,255,.07); font-size: 14px; font-weight: 700; }
-.mobile-chip.active { background: #e9f4f1; color: #103034; }
-.mobile-menu[hidden] { display: none; }
-.mobile-menu { margin-top: 10px; max-height: calc(100vh - 140px); overflow: auto; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: #f8faf8; color: var(--ink); box-shadow: 0 18px 38px rgba(0,0,0,.26); }
-.mobile-menu-title { margin: 0 0 10px; color: #526166; font-size: 12px; font-weight: 800; letter-spacing: 0; }
-.mobile-menu-grid, .mobile-company-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.mobile-menu-link { display: grid; gap: 2px; min-height: 48px; align-content: center; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: #183236; font-size: 14px; font-weight: 800; }
-.mobile-menu-link small { color: #5b6b70; font-size: 11px; font-weight: 500; line-height: 1.35; }
-.mobile-menu-link.active { border-color: var(--teal); background: #eaf4f2; color: var(--teal-dark); }
-.mobile-menu-section { margin: 14px 0 8px; color: #526166; font-size: 12px; font-weight: 800; }
-@media (max-width: 1080px) {
-  .app { grid-template-columns: 240px minmax(0, 1fr); }
-  .content { padding: 22px; }
-  .hero { grid-template-columns: 1fr; }
-  .company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Typography & Editorial Cards */
+.eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--pw-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pw-violet);
 }
-@media (max-width: 760px) {
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--pw-ink);
+}
+h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--pw-ink);
+}
+.lead { margin: 8px 0 0; color: var(--pw-muted); font-size: 14px; line-height: 1.7; }
+.paper-card {
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  border-radius: 10px;
+  box-shadow: var(--pw-shadow-xs);
+  padding: 22px 24px;
+}
+.paper-card + .paper-card { margin-top: 18px; }
+.stale-warning { color: #d92d20; font-weight: 600; margin-left: 6px; }
+html.dark .stale-warning { color: #ff857a; }
+
+/* Home View */
+.hero-card {
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  border-radius: 12px;
+  box-shadow: var(--pw-shadow-sm);
+  padding: 26px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 24px;
+  align-items: center;
+}
+.hero-title { font-size: 28px; line-height: 1.22; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--pw-ink);
+  color: var(--pw-canvas);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .12s ease;
+}
+.btn-ink:hover { opacity: 0.88; }
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper-2);
+  color: var(--pw-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.btn-soft:hover { background: var(--pw-line); }
+.hero-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.metric-tile {
+  padding: 13px 14px;
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  background: var(--pw-canvas);
+}
+.metric-tile span { display: block; font-size: 11px; color: var(--pw-info); margin-bottom: 4px; }
+.metric-tile strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pw-ink);
+  font-variant-numeric: tabular-nums;
+}
+.prose-block p { margin: 10px 0 0; color: var(--pw-ink-soft); line-height: 1.8; font-size: 14px; }
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.company-card {
+  display: grid;
+  gap: 8px;
+  padding: 15px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  box-shadow: var(--pw-shadow-xs);
+  transition: background .12s ease, border-color .12s ease, transform .12s ease;
+}
+.company-card:hover {
+  background: var(--pw-paper-2);
+  border-color: var(--pw-violet-border);
+  transform: translateY(-1px);
+}
+.company-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ticker-pill {
+  font-family: var(--pw-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--pw-violet);
+  background: var(--pw-violet-soft);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.company-card strong { font-size: 16px; font-weight: 600; color: var(--pw-ink); }
+.company-card .card-track { font-size: 12px; color: var(--pw-muted); }
+.company-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--pw-line);
+  font-size: 12px;
+  font-family: var(--pw-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--pw-ink-soft);
+}
+
+/* Dashboard Summary Strip */
+.dash-head { margin-bottom: 16px; }
+.dash-meta-line {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--pw-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.summary-tile {
+  padding: 14px 16px;
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  box-shadow: var(--pw-shadow-xs);
+}
+.summary-tile span { display: block; font-size: 12px; color: var(--pw-info); margin-bottom: 6px; }
+.summary-tile strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pw-ink);
+  line-height: 1.2;
+}
+.summary-tile small { display: block; margin-top: 4px; font-size: 12px; color: var(--pw-muted); }
+
+/* Podwise Search Bar & Underline Tabs */
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.search-input-wrap { position: relative; flex: 1 1 auto; }
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--pw-info);
+  pointer-events: none;
+}
+.dashboard-search {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--pw-line);
+  border-radius: 6px;
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+  font-size: 14px;
+  box-shadow: var(--pw-shadow-xs);
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.dashboard-search::placeholder { color: var(--pw-info); }
+.dashboard-search:focus {
+  outline: none;
+  border-color: var(--pw-violet);
+  box-shadow: 0 0 0 3px rgba(114, 87, 232, 0.16);
+}
+.search-reset { height: 40px; padding: 0 16px; }
+
+.tabs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--pw-line);
+  margin-bottom: 14px;
+}
+.pw-tabs { display: flex; gap: 22px; }
+.pw-tab {
+  position: relative;
+  padding: 8px 2px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--pw-muted);
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color .12s ease;
+}
+.pw-tab:hover { color: var(--pw-ink); }
+.pw-tab.active {
+  color: var(--pw-ink);
+  font-weight: 600;
+  border-bottom-color: var(--pw-ink);
+}
+.sort-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 8px;
+}
+.sort-label { color: var(--pw-info); font-size: 12px; margin-right: 2px; }
+.sort-btn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--pw-line);
+  border-radius: 6px;
+  background: var(--pw-paper);
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.sort-btn:hover { background: var(--pw-paper-2); color: var(--pw-ink); }
+.sort-btn.active {
+  background: var(--pw-ink);
+  border-color: var(--pw-ink);
+  color: var(--pw-canvas);
+  font-weight: 600;
+}
+
+/* Dashboard Clean Zero-Overflow Table */
+.panel-hidden { display: none !important; }
+.table-caption { font-size: 12px; color: var(--pw-info); margin: 0 0 8px; }
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  box-shadow: var(--pw-shadow-xs);
+}
+#dashboardTable {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  background: var(--pw-paper);
+}
+#dashboardTable th, #dashboardTable td {
+  padding: 12px 11px;
+  border-bottom: 1px solid var(--pw-line);
+  font-size: 13px;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+#dashboardTable tbody tr:last-child td { border-bottom: 0; }
+#dashboardTable tbody tr { transition: background .1s ease; }
+#dashboardTable tbody tr:hover td { background: var(--pw-paper-2); }
+#dashboardTable th {
+  background: var(--pw-paper-2);
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+#dashboardTable th.metric-cell, #dashboardTable td.metric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#dashboardTable th.baseline, #dashboardTable td.baseline {
+  background: var(--pw-baseline);
+  color: var(--pw-muted);
+}
+#dashboardTable tbody tr:hover td.baseline { background: var(--pw-paper-2); }
+#dashboardTable th:first-child, #dashboardTable td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--pw-paper);
+  box-shadow: 1px 0 0 var(--pw-line);
+  min-width: 136px;
+}
+#dashboardTable th:first-child { background: var(--pw-paper-2); z-index: 2; }
+#dashboardTable tbody tr:hover td:first-child { background: var(--pw-paper-2); }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--pw-ink); }
+.company-link {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pw-ink);
+  margin-bottom: 2px;
+}
+.company-link:hover { color: var(--pw-violet); }
+.ticker-mono {
+  display: block;
+  font-family: var(--pw-font-mono);
+  font-size: 11px;
+  color: var(--pw-info);
+}
+.track-cell { color: var(--pw-muted); font-size: 12px; max-width: 150px; }
+.num-strong { font-weight: 600; color: var(--pw-ink); font-family: var(--pw-font-mono); }
+.num-plain { font-family: var(--pw-font-mono); color: var(--pw-ink-soft); }
+.score-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pw-violet-soft);
+  color: var(--pw-violet);
+  font-family: var(--pw-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.excerpt-trigger {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--pw-line);
+  border-radius: 6px;
+  background: var(--pw-paper-2);
+  color: var(--pw-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.excerpt-trigger:hover {
+  border-color: var(--pw-violet);
+  color: var(--pw-violet);
+  background: var(--pw-violet-soft);
+}
+
+/* Rank Badges (refined editorial tones) */
+.rank-badge {
+  display: inline-block;
+  min-width: 64px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-family: var(--pw-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.rank-down-1 { background: #fee4e2; color: #912018; }
+.rank-down-2 { background: #ffedd5; color: #9a3412; }
+.rank-down-3 { background: #fef3c7; color: #854d0e; }
+.rank-up-1 { background: #dcfce7; color: #166534; }
+.rank-up-2 { background: #e8f8ee; color: #1f6b3b; }
+.rank-up-3 { background: #f0f9e8; color: #3f6212; }
+html.dark .rank-down-1 { background: rgba(240, 68, 56, 0.22); color: #fda29b; }
+html.dark .rank-down-2 { background: rgba(247, 144, 9, 0.2); color: #fec84b; }
+html.dark .rank-down-3 { background: rgba(234, 179, 8, 0.18); color: #fde047; }
+html.dark .rank-up-1 { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+html.dark .rank-up-2 { background: rgba(34, 197, 94, 0.15); color: #a7f3d0; }
+html.dark .rank-up-3 { background: rgba(132, 204, 22, 0.16); color: #d9f99d; }
+
+/* Podwise-style 2-Column Editorial Excerpt Cards */
+.excerpt-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.e-card {
+  padding: 16px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  box-shadow: var(--pw-shadow-xs);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  transition: background .12s ease, border-color .12s ease;
+}
+.e-card:hover { background: var(--pw-paper-2); border-color: var(--pw-line-strong); }
+.e-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.e-card-title { font-size: 16px; font-weight: 600; color: var(--pw-ink); }
+.e-card-title:hover { color: var(--pw-violet); }
+.e-card-sub { font-size: 12px; color: var(--pw-muted); margin-top: 2px; }
+.e-card-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--pw-canvas);
+  border: 1px solid var(--pw-line);
+}
+.e-kpi span { display: block; font-size: 11px; color: var(--pw-info); }
+.e-kpi strong { font-size: 13px; font-family: var(--pw-font-mono); font-variant-numeric: tabular-nums; color: var(--pw-ink); }
+.excerpt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+.excerpt-head strong { color: var(--pw-ink); font-size: 12px; }
+.excerpt-date-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pw-paper-2);
+  border: 1px solid var(--pw-line);
+  color: var(--pw-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.excerpt-line { margin-top: 6px; font-size: 13px; color: var(--pw-ink-soft); line-height: 1.65; }
+.ver-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--pw-paper-2);
+  color: var(--pw-muted);
+  font-family: var(--pw-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ver-tag.ver-latest { background: var(--pw-violet-soft); color: var(--pw-violet); }
+.note { color: var(--pw-info); font-size: 12px; line-height: 1.7; margin: 14px 0 0; }
+
+/* Slide-Over Excerpt Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(23, 20, 29, 0.35);
+  backdrop-filter: blur(2px);
+}
+.drawer-backdrop[hidden] { display: none; }
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  width: min(480px, 94vw);
+  background: var(--pw-paper);
+  border-left: 1px solid var(--pw-line);
+  box-shadow: var(--pw-shadow-pop);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+.drawer[hidden] { display: none; }
+.drawer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pw-line);
+  margin-bottom: 16px;
+}
+.drawer-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper-2);
+  color: var(--pw-ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.drawer-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.drawer-kpi {
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--pw-canvas);
+  border: 1px solid var(--pw-line);
+}
+.drawer-kpi span { display: block; font-size: 11px; color: var(--pw-info); margin-bottom: 3px; }
+.drawer-kpi strong { font-size: 14px; font-family: var(--pw-font-mono); color: var(--pw-ink); }
+.drawer-body { flex: 1 1 auto; }
+.drawer-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--pw-line); }
+
+/* Company Research Article View */
+.research-article {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  border-radius: 10px;
+  box-shadow: var(--pw-shadow-xs);
+  padding: 28px 32px;
+}
+.article-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pw-line);
+  margin-bottom: 16px;
+}
+.quote-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.quote-kpi {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--pw-canvas);
+  border: 1px solid var(--pw-line);
+}
+.quote-kpi span { display: block; font-size: 11px; color: var(--pw-info); margin-bottom: 3px; }
+.quote-kpi strong {
+  font-size: 15px;
+  font-family: var(--pw-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--pw-ink);
+}
+.chapter-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  margin: 0 0 22px;
+  border-radius: 8px;
+  background: var(--pw-paper-2);
+  border: 1px solid var(--pw-line);
+}
+.toc-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pw-paper);
+  border: 1px solid var(--pw-line);
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color .12s ease, border-color .12s ease;
+}
+.toc-chip:hover { color: var(--pw-violet); border-color: var(--pw-violet-border); }
+.markdown-body { color: var(--pw-ink-soft); line-height: 1.85; font-size: 15px; }
+.markdown-body h2 {
+  margin: 30px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--pw-line);
+  font-size: 19px;
+  scroll-margin-top: 64px;
+}
+.markdown-body h3 { margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--pw-line); font-size: 17px; color: var(--pw-ink); scroll-margin-top: 64px; }
+.markdown-body h4 { margin: 18px 0 8px; font-size: 15px; color: var(--pw-ink); }
+.markdown-body p { margin: 12px 0; }
+.markdown-body blockquote {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border-left: 3px solid var(--pw-violet);
+  border-radius: 0 6px 6px 0;
+  background: var(--pw-paper-2);
+  color: var(--pw-ink-soft);
+}
+.markdown-body pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #17141d;
+  color: #f5f1ea;
+  font-family: var(--pw-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.markdown-body code { font-family: var(--pw-font-mono); font-size: .9em; }
+.markdown-body :not(pre) > code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--pw-paper-2);
+  color: var(--pw-violet);
+}
+.markdown-body ul, .markdown-body ol { padding-left: 22px; }
+.markdown-body .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 14px 0; }
+.markdown-body table { width: 100%; min-width: 0; border-collapse: collapse; background: var(--pw-paper); }
+.markdown-body th, .markdown-body td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--pw-line);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th { background: var(--pw-paper-2); color: var(--pw-ink); font-weight: 600; }
+
+/* Mobile Bar & Mobile Cards */
+.mobile-bar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 10px 14px;
+  background: var(--pw-paper-2-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--pw-line);
+}
+.mobile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mobile-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mobile-brand strong { font-size: 15px; font-weight: 700; color: var(--pw-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile-top-actions { display: flex; align-items: center; gap: 6px; }
+.mobile-menu-button {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  color: var(--pw-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mobile-quick { display: flex; gap: 6px; padding-top: 8px; }
+.mobile-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mobile-chip.active { background: var(--pw-ink); border-color: var(--pw-ink); color: var(--pw-canvas); }
+.mobile-menu[hidden] { display: none; }
+.mobile-menu {
+  margin-top: 10px;
+  max-height: calc(100vh - 130px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  box-shadow: var(--pw-shadow-pop);
+}
+.mobile-menu-title { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--pw-info); text-transform: uppercase; }
+.mobile-menu-grid, .mobile-company-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.mobile-menu-link {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-canvas);
+  color: var(--pw-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mobile-menu-link small { font-size: 11px; font-weight: 400; color: var(--pw-muted); }
+.mobile-menu-link.active { border-color: var(--pw-violet); background: var(--pw-violet-soft); color: var(--pw-violet); }
+.mobile-cards { display: none; }
+.m-card {
+  padding: 14px;
+  border: 1px solid var(--pw-line);
+  border-radius: 8px;
+  background: var(--pw-paper);
+  box-shadow: var(--pw-shadow-xs);
+  display: grid;
+  gap: 10px;
+}
+.m-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.m-card-head a { color: var(--pw-ink); font-size: 16px; font-weight: 700; }
+.m-card-head small { color: var(--pw-info); font-family: var(--pw-font-mono); font-size: 11px; }
+.m-card-track { color: var(--pw-muted); font-size: 12px; margin-top: -6px; }
+.m-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.m-kpi { padding: 7px 8px; border-radius: 6px; background: var(--pw-canvas); border: 1px solid var(--pw-line); }
+.m-kpi span { display: block; color: var(--pw-info); font-size: 11px; margin-bottom: 2px; }
+.m-kpi strong { font-size: 13px; font-family: var(--pw-font-mono); color: var(--pw-ink); }
+.m-card details { border-top: 1px dashed var(--pw-line); padding-top: 8px; font-size: 12px; color: var(--pw-ink-soft); }
+.m-card summary { cursor: pointer; color: var(--pw-violet); font-weight: 600; }
+.back-to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 10;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--pw-line);
+  border-radius: 999px;
+  background: var(--pw-ink);
+  color: var(--pw-canvas);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--pw-shadow-sm);
+}
+.back-to-top[hidden] { display: none; }
+
+@media (max-width: 1120px) {
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-card { grid-template-columns: 1fr; }
+  .company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .excerpt-cards-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
   .app { display: block; }
-  .sidebar { display: none; }
+  .sidebar, .topbar { display: none; }
   .mobile-bar { display: block; }
-  .content { padding: 16px 12px 40px; }
-  section, .research-article, .hero { padding: 18px 14px; border-radius: 6px; }
-  h1 { font-size: 26px; }
-  h2 { font-size: 21px; }
-  .hero-metrics, .weekly, .company-grid { grid-template-columns: 1fr; }
-  .section-head, .article-head { display: grid; }
-  #dashboard .table-wrap, #dashboard .scroll-hint { display: none; }
+  .content { padding: 16px 14px 48px; }
+  .hero-card, .paper-card, .research-article { padding: 18px 16px; }
+  .hero-title { font-size: 22px; }
+  h1 { font-size: 21px; }
+  .company-grid { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .summary-tile strong { font-size: 17px; }
+  .tabs-toolbar { flex-direction: column; align-items: stretch; }
+  #tablePanel, .table-caption, #cardsPanel { display: none !important; }
   .mobile-cards { display: grid; gap: 12px; }
-  .markdown-body table { min-width: 0; width: 100%; }
+  .article-head { flex-direction: column; }
 }
 """
 
@@ -416,25 +1263,42 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     market_data = apply_market_data(dashboard_companies)
     annotate_dashboard_ranks(dashboard_companies)
     quote_day = quote_day_label(dashboard_companies)
+    quote_iso = quote_date_iso(dashboard_companies) or "待更新"
+
+    compact_validation = "待接入"
     market_note = "当前市值暂等于起点市值。接入行情快照后，这里会显示抓取时间、来源与校验结果。"
     if market_data:
         compact_validation = summarize_validation(market_data)
         market_note = (
-            f"行情日：<strong id=\"quoteDate\" data-quote-date=\"{html.escape(quote_date_iso(dashboard_companies))}\">"
-            f"{html.escape(quote_date_iso(dashboard_companies))}</strong>｜"
-            f"快照生成：{html.escape(market_data.get('updated_at', ''))}｜"
-            f"主源：腾讯行情｜"
-            f"校验：{compact_validation}"
+            f'行情日：<strong id="quoteDate" data-quote-date="{html.escape(quote_iso)}">'
+            f"{html.escape(quote_iso)}</strong> ｜ "
+            f"快照生成：{html.escape(market_data.get('updated_at', ''))} ｜ "
+            f"主源：腾讯行情 ｜ 校验：{html.escape(compact_validation)}"
             f'<span class="stale-warning" id="staleWarning" hidden></span>'
         )
+
+    # Portfolio summary metrics
+    changes = [pct_number(c.get("change_from_start")) for c in dashboard_companies]
+    valid_changes = [v for v in changes if v is not None]
+    avg_change = pct(sum(valid_changes) / len(valid_changes)) if valid_changes else "-"
+
+    top_space_co = max(dashboard_companies, key=lambda c: pct_number(c.get("space")) or -999)
+    top_score_co = max(dashboard_companies, key=lambda c: float(c.get("recommendation_score", 0)))
+
+    home_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>'
+    dash_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>'
+    brand_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg>'
+
     nav_main = "\n".join(
         [
-            '<a class="nav-main" href="#home" data-target="home">README 首页</a>',
-            '<a class="nav-main" href="#dashboard" data-target="dashboard">公司池仪表盘</a>',
+            f'<a class="nav-main" href="#home" data-target="home">{home_icon}<span>研究首页</span></a>',
+            f'<a class="nav-main" href="#dashboard" data-target="dashboard">{dash_icon}<span>公司池仪表盘</span><span class="nav-badge">{len(dashboard_companies)}</span></a>',
         ]
     )
     nav_companies = "\n".join(
-        f'<a href="#{c["id"]}" class="nav-company" data-target="{c["id"]}"><span>{c["name"]}</span><small>{c["track"]}</small></a>'
+        f'<a href="#{c["id"]}" class="nav-company" data-target="{c["id"]}">'
+        f'<span class="nav-company-left"><span class="nav-dot"></span><span class="nav-company-name">{html.escape(c["name"])}</span></span>'
+        f'<span class="nav-company-space">{html.escape(c["space"])}</span></a>'
         for c in companies
     )
     mobile_main = "\n".join(
@@ -445,39 +1309,36 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     )
     mobile_menu_main = "\n".join(
         [
-            '<a class="mobile-menu-link" href="#home" data-target="home">README 首页</a>',
+            '<a class="mobile-menu-link" href="#home" data-target="home">研究首页</a>',
             '<a class="mobile-menu-link" href="#dashboard" data-target="dashboard">公司池仪表盘</a>',
         ]
     )
     mobile_companies = "\n".join(
-        f'<a class="mobile-menu-link" href="#{c["id"]}" data-target="{c["id"]}">{c["name"]}<small>{c["track"]}</small></a>'
+        f'<a class="mobile-menu-link" href="#{c["id"]}" data-target="{c["id"]}">{html.escape(c["name"])}<small>{html.escape(c["track"])}</small></a>'
         for c in companies
     )
-    cards = "\n".join(
+
+    home_cards = "\n".join(
         f"""
         <a class="company-card" href="#{c['id']}" data-target="{c['id']}">
-          <span class="card-kicker">{c['code']}</span>
-          <strong>{c['name']}</strong>
-          <span>{c['track']}</span>
-          <em>起点市值 {cap(c['start_market_cap'])}</em>
+          <div class="company-card-top">
+            <span class="ticker-pill">{html.escape(str(c['code']).split('/')[0].strip())}</span>
+            <span class="score-pill">{float(c['recommendation_score']):.1f}</span>
+          </div>
+          <strong>{html.escape(c['name'])}</strong>
+          <span class="card-track">{html.escape(c['track'])}</span>
+          <div class="company-card-foot">
+            <span>{price(c.get('current_price', c['start_price']))} 元 · {cap(c['current_market_cap'])}</span>
+            <span>空间 {html.escape(c['space'])}</span>
+          </div>
         </a>
         """.strip()
         for c in companies
     )
-    def drawdown_cell(c: dict) -> str:
-        badge = ranked_metric(c.get("drawdown_from_recent_high", "-"), "down", c.get("drawdown_rank"))
-        hi = c.get("recent_high_price")
-        hi_date = c.get("recent_high_date", "")
-        if hi:
-            tip = html.escape(f"近 2 个月日线最高价 {hi:.2f} 元（{hi_date}）")
-            short_date = hi_date[5:].replace("-", "/") if len(hi_date) >= 10 else ""
-            sub = f'<small class="metric-sub" title="{tip}">高点 {hi:.1f}{" · " + short_date if short_date else ""}</small>'
-            return f'<div title="{tip}">{badge}{sub}</div>'
-        return badge
 
     rows = "\n".join(
         f"""
-        <tr data-index="{idx}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
+        <tr data-index="{idx}" data-id="{c['id']}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
             data-price="{float(c.get('current_price', c['start_price'])):.4f}"
             data-cap="{float(c['current_market_cap']):.4f}"
             data-change="{pct_number(c.get('change_from_start')) or 0:.4f}"
@@ -486,20 +1347,51 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             data-space="{pct_number(c.get('space')) or 0:.4f}"
             data-score="{float(c.get('recommendation_score', 0)):.2f}">
           <td>{dashboard_company_cell(c)}</td>
-          <td>{c['track']}</td>
+          <td class="track-cell">{html.escape(c['track'])}</td>
           <td class="baseline metric-cell">{price(c['start_price'])}</td>
           <td class="baseline metric-cell">{cap(c['start_market_cap'])}</td>
-          <td class="metric-cell">{price(c.get('current_price', c['start_price']))}</td>
-          <td class="metric-cell">{cap(c['current_market_cap'])}</td>
-          <td class="metric-cell">{c['change_from_start']}</td>
-          <td class="metric-cell">{drawdown_cell(c)}</td>
-          <td class="metric-cell">{cap(c['year_end_market_cap'])}</td>
+          <td class="metric-cell"><span class="num-strong">{price(c.get('current_price', c['start_price']))}</span></td>
+          <td class="metric-cell"><span class="num-strong">{cap(c['current_market_cap'])}</span></td>
+          <td class="metric-cell"><span class="num-plain">{html.escape(c['change_from_start'])}</span></td>
+          <td class="metric-cell">{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</td>
+          <td class="metric-cell"><span class="num-plain">{cap(c['year_end_market_cap'])}</span></td>
           <td class="metric-cell">{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</td>
-          <td class="source-note-cell">{format_source_note(c['source_note'], c['recommendation_score'])}</td>
+          <td class="metric-cell"><span class="score-pill">{float(c['recommendation_score']):.1f}</span></td>
+          <td class="metric-cell"><button class="excerpt-trigger" type="button" data-drawer-id="{c['id']}">摘录</button></td>
         </tr>
         """.strip()
         for idx, c in enumerate(dashboard_companies)
     )
+
+    excerpt_cards = "\n".join(
+        f"""
+        <article class="e-card" data-index="{idx}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
+            data-price="{float(c.get('current_price', c['start_price'])):.4f}"
+            data-cap="{float(c['current_market_cap']):.4f}"
+            data-change="{pct_number(c.get('change_from_start')) or 0:.4f}"
+            data-drawdown="{pct_number(c.get('drawdown_from_recent_high')) or 0:.4f}"
+            data-targetcap="{float(c['year_end_market_cap']):.4f}"
+            data-space="{pct_number(c.get('space')) or 0:.4f}"
+            data-score="{float(c.get('recommendation_score', 0)):.2f}">
+          <div class="e-card-head">
+            <div>
+              <a class="e-card-title" href="#{c['id']}" data-target="{c['id']}">{html.escape(c['name'])}</a>
+              <div class="e-card-sub"><span class="ticker-mono" style="display:inline;margin-right:6px;">{html.escape(c['code'])}</span>{html.escape(c['track'])}</div>
+            </div>
+            <span class="score-pill">{float(c['recommendation_score']):.1f}</span>
+          </div>
+          <div class="e-card-kpis">
+            <div class="e-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
+            <div class="e-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
+            <div class="e-kpi"><span>距 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
+            <div class="e-kpi"><span>至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
+          </div>
+          <div>{format_source_note(c['source_note'], c['recommendation_score'])}</div>
+        </article>
+        """.strip()
+        for idx, c in enumerate(dashboard_companies)
+    )
+
     mobile_cards = "\n".join(
         f"""
         <div class="m-card" data-index="{idx}" data-search="{html.escape((c['name'] + ' ' + c['code'] + ' ' + c['track']).lower())}"
@@ -531,30 +1423,65 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         """.strip()
         for idx, c in enumerate(dashboard_companies)
     )
-    company_views = "\n".join(
-        f"""
-        <article class="view research-article" id="{c['id']}">
-          <div class="article-head">
-            <div>
-              <p class="eyebrow">{c['code']} · {c['track']}</p>
-              <h1>{c['name']}</h1>
-            </div>
-            <a class="back-link" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
-          </div>
-          <div class="quote-strip">
-            <div class="quote-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
-            <div class="quote-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
-            <div class="quote-kpi"><span>距 07/17 变化</span><strong>{html.escape(c['change_from_start'])}</strong></div>
-            <div class="quote-kpi"><span>距近 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
-            <div class="quote-kpi"><span>26 年底合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
-            <div class="quote-kpi"><span>目前至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
-            <div class="quote-kpi"><span>本期推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
-          </div>
-          <div class="markdown-body">{c['content']}</div>
-        </article>
-        """.strip()
-        for c in companies
-    )
+
+    drawer_payload = {
+        c["id"]: {
+            "id": c["id"],
+            "name": c["name"],
+            "code": c["code"],
+            "track": c["track"],
+            "price": f"{price(c.get('current_price', c['start_price']))} 元",
+            "cap": cap(c["current_market_cap"]),
+            "start": f"{price(c['start_price'])} 元 / {cap(c['start_market_cap'])}",
+            "change": c["change_from_start"],
+            "drawdown": str(c.get("drawdown_from_recent_high", "-")),
+            "targetCap": cap(c["year_end_market_cap"]),
+            "space": c["space"],
+            "excerptHtml": format_source_note(c["source_note"], c["recommendation_score"]),
+        }
+        for c in dashboard_companies
+    }
+    drawer_json = json.dumps(drawer_payload, ensure_ascii=False).replace("</", "<\\/")
+
+    view_titles = {"home": "研究首页", "dashboard": "公司池仪表盘"}
+    company_view_blocks = []
+    for c in companies:
+        view_titles[c["id"]] = f"公司研报 / {c['name']}"
+        anchored_html, chapters = inject_chapter_anchors(c["id"], c["content"])
+        toc_html = ""
+        if chapters:
+            toc_chips = "".join(
+                f'<button class="toc-chip" type="button" data-scroll-to="{anchor}">{html.escape(label)}</button>'
+                for anchor, label in chapters
+            )
+            toc_html = f'<nav class="chapter-toc" aria-label="章节目录">{toc_chips}</nav>'
+        company_view_blocks.append(
+            f"""
+            <article class="view research-article" id="{c['id']}">
+              <div class="article-head">
+                <div>
+                  <p class="eyebrow">{html.escape(c['code'])} · {html.escape(c['track'])}</p>
+                  <h1>{html.escape(c['name'])}</h1>
+                </div>
+                <a class="btn-soft" href="#dashboard" data-target="dashboard">← 返回仪表盘</a>
+              </div>
+              <div class="quote-strip">
+                <div class="quote-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
+                <div class="quote-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
+                <div class="quote-kpi"><span>距 07/17 变化</span><strong>{html.escape(c['change_from_start'])}</strong></div>
+                <div class="quote-kpi"><span>距近 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
+                <div class="quote-kpi"><span>26 年底合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
+                <div class="quote-kpi"><span>目前至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
+                <div class="quote-kpi"><span>本期推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
+              </div>
+              {toc_html}
+              <div class="markdown-body">{anchored_html}</div>
+            </article>
+            """.strip()
+        )
+    company_views = "\n".join(company_view_blocks)
+    view_titles_json = json.dumps(view_titles, ensure_ascii=False).replace("</", "<\\/")
+
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -562,14 +1489,30 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{SITE_TITLE}</title>
   <meta name="description" content="个人研究用 A 股公司跟踪：公司池市值仪表盘与驱动因素研读，不构成投资建议。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d6f68'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237257e8'/%3E%3Cpath d='M6 22l6-6.5 4.5 3.5L25 9.5' stroke='%23fbfaf7' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>{base_css()}</style>
+  <script>
+    (function () {{
+      var pref = localStorage.getItem("pw-theme") || "light";
+      var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    }})();
+  </script>
 </head>
 <body>
   <div class="mobile-bar">
     <div class="mobile-top">
-      <strong>{SITE_TITLE}</strong>
-      <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-expanded="false" aria-controls="mobileMenu">目录</button>
+      <div class="mobile-brand">
+        <div class="brand-mark">{brand_svg}</div>
+        <strong>{SITE_TITLE}</strong>
+      </div>
+      <div class="mobile-top-actions">
+        <button class="mobile-menu-button" id="mobileThemeBtn" type="button" aria-label="切换明暗主题">☀/☾</button>
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-expanded="false" aria-controls="mobileMenu">目录</button>
+      </div>
     </div>
     <nav class="mobile-quick" aria-label="常用入口">
       {mobile_main}
@@ -577,127 +1520,233 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     <div class="mobile-menu" id="mobileMenu" hidden>
       <p class="mobile-menu-title">页面入口</p>
       <div class="mobile-menu-grid">{mobile_menu_main}</div>
-      <div class="mobile-menu-section">公司资料</div>
+      <p class="mobile-menu-title" style="margin-top:12px;">公司研报</p>
       <div class="mobile-company-grid">{mobile_companies}</div>
     </div>
   </div>
+
   <div class="app">
     <aside class="sidebar">
-      <div class="brand">
-        <strong>{SITE_TITLE}</strong>
-        <span>个人研究跟踪 · 工作日收盘自动更新</span>
+      <a class="brand" href="#home" data-target="home">
+        <div class="brand-mark">{brand_svg}</div>
+        <div class="brand-text">
+          <strong>A-Share Tracker</strong>
+          <span>2026 H2 研究追踪</span>
+        </div>
+      </a>
+      <nav class="nav-group" aria-label="主导航">
+        {nav_main}
+      </nav>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">
+        <span>公司研报</span>
+        <span>年底空间</span>
       </div>
-      {nav_main}
-      <div class="nav-section-title">公司资料</div>
-      {nav_companies}
+      <nav class="nav-scroll" aria-label="公司目录">
+        {nav_companies}
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-card">
+          <div class="status-card-top">
+            <span>行情快照</span>
+            <span class="status-pill">{html.escape(quote_day)}</span>
+          </div>
+          <small>{html.escape(quote_iso)} · {html.escape(compact_validation[:6])}</small>
+        </div>
+        <div class="theme-switch" role="group" aria-label="外观主题">
+          <button class="theme-btn" type="button" data-theme="light">亮色</button>
+          <button class="theme-btn" type="button" data-theme="dark">暗色</button>
+          <button class="theme-btn" type="button" data-theme="system">自动</button>
+        </div>
+      </div>
     </aside>
-    <main class="content">
-      <div class="view" id="home">
-        <header class="hero">
-          <div>
-            <p class="eyebrow">README · 研究说明</p>
-            <h1>{SITE_TITLE}</h1>
-            <p>本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股投资建议图片为原始观察池，并接入 {len(companies)} 家公司的个人研读资料。页面用途是长期理解公司、跟踪产业变化与记录市值相对起点的变化，不构成买卖建议。</p>
-          </div>
-          <div class="hero-metrics">
-            <div class="metric"><span>已接入资料</span><strong>{len(companies)} 家公司</strong></div>
-            <div class="metric"><span>最新行情日</span><strong>{html.escape(quote_date_iso(dashboard_companies) or '待更新')}</strong></div>
-            <div class="metric"><span>更新节奏</span><strong>工作日收盘</strong></div>
-            <div class="metric"><span>页面结构</span><strong>单文件切换</strong></div>
-          </div>
-        </header>
-        <section>
-          <div class="section-head">
-            <div>
-              <p class="eyebrow">Market Structure</p>
-              <h2>AI 市场中的资金机制观察</h2>
-              <p>当前 AI 驱动的牛市并非纯粹由基本面支撑，而是由动量交易（Momentum Trading）自我强化机制推动。当市场上涨过度集中于少数龙头（如美股“七姐妹”、韩国三星/海力士）时，一旦基本面出现裂缝，动量反转将触发<strong>连锁式去杠杆</strong>，导致踩踏式下跌。韩国市场因结构更脆弱，风险高于美国。</p>
-              <p>每一轮大行情都需要一个真实的基本面方向。没有 AI 产业趋势，就不会有最早的一批买家；没有利润和资本开支的兑现，趋势也不可能维持这么久。牛市里，基本面负责点火，资金结构决定火势。消息制造第一批买家，业绩排名、基准压力和产品规则制造后面的买家。下跌时也是一样：消息制造第一批卖家，趋势、波动率、融资和赎回制造后面的卖家。所以动量把牛市推高后，也必然会把下跌变成踩踏，这是机制决定的。</p>
-              <p>虽然吴梓豪大佬的逻辑扎实，AI 依然是未来，但股市里的 AI，需要一百分的谨慎。</p>
-            </div>
-          </div>
-        </section>
-        <section>
-          <div class="section-head">
-            <div>
-              <p class="eyebrow">Company Pool</p>
-              <h2>{len(companies)} 家公司资料入口</h2>
-              <p>点击公司卡片会在当前 HTML 中切换到对应公司资料，不跳到新网页，也不会滚动到长页面下方。</p>
-            </div>
-          </div>
-          <div class="company-grid">{cards}</div>
-        </section>
-      </div>
 
-      <section class="view" id="dashboard">
-        <div class="section-head">
-          <div>
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="circle-back" id="topbarBack" type="button" aria-label="返回仪表盘" hidden>←</button>
+          <span class="topbar-crumb" id="topbarCrumb">公司池仪表盘</span>
+        </div>
+        <div class="topbar-meta">
+          <span class="topbar-pill">行情日 {html.escape(quote_iso)}</span>
+          <span class="topbar-pill">{html.escape(compact_validation)}</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="view" id="home">
+          <header class="hero-card">
+            <div>
+              <p class="eyebrow">2026 H2 Equity Research</p>
+              <h1 class="hero-title">{SITE_TITLE}</h1>
+              <p class="lead">本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股观察池为基础，接入 {len(companies)} 家公司的个人驱动因素研读资料。用于长期理解公司、跟踪产业变化与记录市值相对起点演变，不构成投资建议。</p>
+              <div class="hero-actions">
+                <a class="btn-ink" href="#dashboard" data-target="dashboard">进入公司池仪表盘 →</a>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric-tile"><span>观察池规模</span><strong>{len(companies)} 家公司</strong></div>
+              <div class="metric-tile"><span>最新行情日</span><strong>{html.escape(quote_iso)}</strong></div>
+              <div class="metric-tile"><span>更新节奏</span><strong>工作日收盘</strong></div>
+              <div class="metric-tile"><span>校验状态</span><strong>{html.escape(compact_validation[:6])}</strong></div>
+            </div>
+          </header>
+
+          <section class="paper-card prose-block" style="margin-top:18px;">
+            <p class="eyebrow">Market Structure</p>
+            <h2>AI 市场中的资金机制观察</h2>
+            <p>当前 AI 驱动的牛市并非纯粹由基本面支撑，而是由动量交易（Momentum Trading）自我强化机制推动。当市场上涨过度集中于少数龙头（如美股“七姐妹”、韩国三星/海力士）时，一旦基本面出现裂缝，动量反转将触发<strong>连锁式去杠杆</strong>，导致踩踏式下跌。韩国市场因结构更脆弱，风险高于美国。</p>
+            <p>每一轮大行情都需要一个真实的基本面方向。没有 AI 产业趋势，就不会有最早的一批买家；没有利润和资本开支的兑现，趋势也不可能维持这么久。牛市里，基本面负责点火，资金结构决定火势。消息制造第一批买家，业绩排名、基准压力和产品规则制造后面的买家。下跌时也是一样：消息制造第一批卖家，趋势、波动率、融资和赎回制造后面的卖家。所以动量把牛市推高后，也必然会把下跌变成踩踏，这是机制决定的。</p>
+            <p>虽然吴梓豪大佬的逻辑扎实，AI 依然是未来，但股市里的 AI，需要一百分的谨慎。</p>
+          </section>
+
+          <section class="paper-card" style="margin-top:18px;">
+            <p class="eyebrow">Company Pool</p>
+            <h2>{len(companies)} 家公司研报入口</h2>
+            <p class="lead">点击任意卡片直接切换到对应公司深度驱动因素研报，顶部附带最新收盘价与估值空间。</p>
+            <div class="company-grid">{home_cards}</div>
+          </section>
+        </div>
+
+        <section class="view" id="dashboard">
+          <div class="dash-head">
             <p class="eyebrow">Dashboard</p>
             <h1>公司池市值跟踪仪表盘</h1>
-            <p>所有公司均以 2026-07-17 为起点。灰色列为 07/17 起点数据；行情日收盘价和市值来自行情快照，每个交易日收盘后自动更新并记录「距起点变化」「距最高点下跌幅度」和「距 2026 年底合理市值空间」。</p>
-            <p>{market_note}</p>
+            <p class="lead">所有公司以 2026-07-17 为起点，工作日收盘后自动更新最新价与总市值。</p>
+            <div class="dash-meta-line">{market_note}</div>
           </div>
-        </div>
-        <div class="dashboard-controls">
-          <input class="dashboard-search" id="dashboardSearch" type="search" placeholder="筛选公司 / 代码 / 赛道（如 PCB、光通信）...">
-          <div class="sort-group" id="sortGroup">
-            <span class="sort-label">排序：</span>
-            <button class="sort-btn active" type="button" data-sort="index" data-dir="asc">默认</button>
-            <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
-            <button class="sort-btn" type="button" data-sort="space" data-dir="desc">年底空间</button>
-            <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点变化</button>
-            <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
-            <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
-          </div>
-        </div>
-        <p class="scroll-hint">表格较宽，可左右滑动查看全部列（公司列已固定）；点击数字列标题也可切换排序。股价单位：元；市值单位：亿元（A 股口径，长飞光纤取 601869.SH）。</p>
-        <div class="table-wrap">
-          <table id="dashboardTable">
-            <thead>
-              <tr>
-                <th style="width:140px;">公司</th>
-                <th style="width:150px;">强相关方向</th>
-                <th class="baseline metric-cell">07/17<br>股价</th>
-                <th class="baseline metric-cell">07/17<br>市值</th>
-                <th class="metric-cell sortable" data-sort="price">{quote_day}<br>收盘价</th>
-                <th class="metric-cell sortable" data-sort="cap">{quote_day}<br>市值</th>
-                <th class="metric-cell sortable" data-sort="change">距起点<br>变化</th>
-                <th class="metric-cell sortable" data-sort="drawdown">距最高点<br>下跌幅度</th>
-                <th class="metric-cell sortable" data-sort="targetcap">26 年底<br>合理市值</th>
-                <th class="metric-cell sortable" data-sort="space">目前至<br>年底空间</th>
-                <th class="source-note-cell sortable" data-sort="score">图片说明摘录（按推荐指数）</th>
-              </tr>
-            </thead>
-            <tbody id="dashboardBody">{rows}</tbody>
-          </table>
-        </div>
-        <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
-        <p class="note">「距最高点下跌幅度」按最近 2 个月日线最高股价计算（副行显示该高点价与日期）；「合理市值」取自 09.07 评分表的「26年底合理市值/亿」；右侧摘录中提及的价格区间均为对应日期标签时的历史观点，不代表当前收盘价下的买卖建议。徽章说明：绿色为「目前至年底空间」前 3 名，红/橙/黄为「距近 2 月高点回撤幅度」最深前 3 名。</p>
-      </section>
 
-      {company_views}
-    </main>
+          <div class="summary-grid">
+            <div class="summary-tile">
+              <span>跟踪标的</span>
+              <strong>{len(dashboard_companies)} 家 A 股</strong>
+              <small>均已接入深度驱动因素研报</small>
+            </div>
+            <div class="summary-tile">
+              <span>池内平均距起点</span>
+              <strong>{html.escape(avg_change)}</strong>
+              <small>基准日：2026-07-17</small>
+            </div>
+            <div class="summary-tile">
+              <span>年底空间最大</span>
+              <strong>{html.escape(top_space_co['space'])}</strong>
+              <small>{html.escape(top_space_co['name'])}（{cap(top_space_co['current_market_cap'])} → {cap(top_space_co['year_end_market_cap'])}）</small>
+            </div>
+            <div class="summary-tile">
+              <span>推荐指数最高</span>
+              <strong>{float(top_score_co['recommendation_score']):.1f} 分</strong>
+              <small>{html.escape(top_score_co['name'])} · {html.escape(top_score_co['track'])}</small>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input class="dashboard-search" id="dashboardSearch" type="search" placeholder="搜索公司名称、代码或赛道（如 PCB、光通信、芯片）...">
+            </div>
+            <button class="btn-ink search-reset" id="searchResetBtn" type="button">重置</button>
+          </div>
+
+          <div class="tabs-toolbar">
+            <div class="pw-tabs" role="tablist" aria-label="仪表盘视图">
+              <button class="pw-tab active" type="button" role="tab" aria-selected="true" data-dash-tab="table">核心数据表</button>
+              <button class="pw-tab" type="button" role="tab" aria-selected="false" data-dash-tab="cards">研究摘录卡片</button>
+            </div>
+            <div class="sort-group" id="sortGroup">
+              <span class="sort-label">排序：</span>
+              <button class="sort-btn active" type="button" data-sort="index" data-dir="asc">默认</button>
+              <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
+              <button class="sort-btn" type="button" data-sort="space" data-dir="desc">年底空间</button>
+              <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点</button>
+              <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
+              <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
+            </div>
+          </div>
+
+          <div id="tablePanel">
+            <p class="table-caption">股价单位：元；市值单位：亿元（A 股口径，长飞光纤取 601869.SH）。点击列标题可排序，点击右侧「摘录」可展开历史研究观点。</p>
+            <div class="table-wrap">
+              <table id="dashboardTable">
+                <thead>
+                  <tr>
+                    <th>公司</th>
+                    <th>强相关方向</th>
+                    <th class="baseline metric-cell">07/17 股价</th>
+                    <th class="baseline metric-cell">07/17 市值</th>
+                    <th class="metric-cell sortable" data-sort="price">{quote_day} 收盘价</th>
+                    <th class="metric-cell sortable" data-sort="cap">{quote_day} 市值</th>
+                    <th class="metric-cell sortable" data-sort="change">距起点变化</th>
+                    <th class="metric-cell sortable" data-sort="drawdown">距高点跌幅</th>
+                    <th class="metric-cell sortable" data-sort="targetcap">26年底合理</th>
+                    <th class="metric-cell sortable" data-sort="space">至年底空间</th>
+                    <th class="metric-cell sortable" data-sort="score">推荐</th>
+                    <th class="metric-cell">观点</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardBody">{rows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="cardsPanel" class="panel-hidden">
+            <div class="excerpt-cards-grid" id="excerptCardsGrid">{excerpt_cards}</div>
+          </div>
+
+          <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
+
+          <p class="note">「距高点跌幅」按最近 2 个月日线最高股价计算；「26年底合理」取自 09.07 评分表的合理市值估算；摘录中提及的价格区间均为对应日期标签时的历史观点，不构成投资建议。徽章说明：绿色为「至年底空间」前 3 名，红 / 橙 / 黄为「距高点跌幅」最深前 3 名。</p>
+        </section>
+
+        {company_views}
+      </main>
+    </div>
   </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="excerptDrawer" aria-label="研报摘录抽屉" hidden>
+    <div class="drawer-top">
+      <div>
+        <p class="eyebrow" id="drawerMeta"></p>
+        <h2 id="drawerTitle"></h2>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-kpis" id="drawerKpis"></div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <a class="btn-ink" id="drawerOpenReport" href="#dashboard">打开完整公司研报 →</a>
+    </div>
+  </aside>
+
   <button class="back-to-top" id="backToTop" type="button" hidden>↑ 顶部</button>
+
   <script>
+    const DRAWER_DATA = {drawer_json};
+    const VIEW_TITLES = {view_titles_json};
     const views = Array.from(document.querySelectorAll(".view"));
     const navLinks = Array.from(document.querySelectorAll("[data-target]"));
     const mobileMenuButton = document.getElementById("mobileMenuButton");
     const mobileMenu = document.getElementById("mobileMenu");
+    const topbarBack = document.getElementById("topbarBack");
+    const topbarCrumb = document.getElementById("topbarCrumb");
     const validIds = new Set(views.map((view) => view.id));
 
     function activate(id) {{
-      const target = validIds.has(id) ? id : "home";
+      const target = validIds.has(id) ? id : "dashboard";
       views.forEach((view) => view.classList.toggle("active", view.id === target));
       navLinks.forEach((link) => link.classList.toggle("active", link.dataset.target === target));
+      if (topbarCrumb) topbarCrumb.textContent = VIEW_TITLES[target] || "{SITE_TITLE}";
+      if (topbarBack) topbarBack.hidden = target === "home" || target === "dashboard";
       if (mobileMenu && mobileMenuButton) {{
         mobileMenu.hidden = true;
         mobileMenuButton.setAttribute("aria-expanded", "false");
       }}
-      document.querySelector(".content").scrollTop = 0;
       window.scrollTo(0, 0);
     }}
 
+    if (topbarBack) {{
+      topbarBack.addEventListener("click", () => {{ location.hash = "#dashboard"; }});
+    }}
     window.addEventListener("hashchange", () => activate(location.hash.slice(1)));
     if (mobileMenuButton && mobileMenu) {{
       mobileMenuButton.addEventListener("click", () => {{
@@ -706,13 +1755,38 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         mobileMenuButton.setAttribute("aria-expanded", String(opening));
       }});
     }}
-    activate(location.hash.slice(1));
+    activate(location.hash.slice(1) || "dashboard");
 
-    // 行情新鲜度提示：行情日落后北京时间“最近应有收盘的工作日”超过 1 个工作日时提示（节假日可能误报）。
+    // Theme Switcher (Podwise Light / Dark / System)
+    (function () {{
+      const buttons = Array.from(document.querySelectorAll(".theme-btn"));
+      const mobileBtn = document.getElementById("mobileThemeBtn");
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyTheme(pref) {{
+        localStorage.setItem("pw-theme", pref);
+        const dark = pref === "dark" || (pref === "system" && mq.matches);
+        document.documentElement.classList.toggle("dark", dark);
+        buttons.forEach((b) => b.classList.toggle("active", b.dataset.theme === pref));
+      }}
+      buttons.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+      if (mobileBtn) {{
+        mobileBtn.addEventListener("click", () => {{
+          const isDark = document.documentElement.classList.contains("dark");
+          applyTheme(isDark ? "light" : "dark");
+        }});
+      }}
+      mq.addEventListener("change", () => {{
+        if ((localStorage.getItem("pw-theme") || "light") === "system") applyTheme("system");
+      }});
+      applyTheme(localStorage.getItem("pw-theme") || "light");
+    }})();
+
+    // Freshness Warning
     (function () {{
       const el = document.getElementById("quoteDate");
       const warn = document.getElementById("staleWarning");
-      if (!el || !warn || !el.dataset.quoteDate) return;
+      if (!el || !warn || !el.dataset.quoteDate || !/^\\d{{4}}-\\d{{2}}-\\d{{2}}$/.test(el.dataset.quoteDate)) return;
       const bj = new Date(Date.now() + 8 * 3600 * 1000);
       let expected = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()));
       if (bj.getUTCHours() * 60 + bj.getUTCMinutes() < 16 * 60 + 30) expected.setUTCDate(expected.getUTCDate() - 1);
@@ -724,26 +1798,45 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       }}
       if (lag >= 2) {{
         warn.hidden = false;
-        warn.textContent = `｜⚠ 行情已落后 ${{lag}} 个工作日，自动更新可能异常（节假日可忽略）`;
+        warn.textContent = `⚠ 行情已落后 ${{lag}} 个工作日（节假日可忽略）`;
       }}
     }})();
 
-    // 仪表盘搜索与排序（同时作用于桌面表格和移动端卡片）
+    // Dashboard Underline Tabs + Search + Sort
     (function () {{
       const tbody = document.getElementById("dashboardBody");
+      const ecards = document.getElementById("excerptCardsGrid");
       const mcards = document.getElementById("mobileCards");
       const searchInput = document.getElementById("dashboardSearch");
+      const resetBtn = document.getElementById("searchResetBtn");
       const sortBtns = Array.from(document.querySelectorAll(".sort-btn"));
       const sortThs = Array.from(document.querySelectorAll("th.sortable"));
-      if (!tbody || !mcards) return;
+      const dashTabs = Array.from(document.querySelectorAll("[data-dash-tab]"));
+      const tablePanel = document.getElementById("tablePanel");
+      const cardsPanel = document.getElementById("cardsPanel");
+      if (!tbody || !ecards || !mcards) return;
+
       let currentKey = "index";
       let currentDir = "asc";
+
+      dashTabs.forEach((tab) => {{
+        tab.addEventListener("click", () => {{
+          const which = tab.dataset.dashTab;
+          dashTabs.forEach((t) => {{
+            const on = t.dataset.dashTab === which;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", String(on));
+          }});
+          if (tablePanel) tablePanel.classList.toggle("panel-hidden", which !== "table");
+          if (cardsPanel) cardsPanel.classList.toggle("panel-hidden", which !== "cards");
+        }});
+      }});
 
       function applySort(key, dir) {{
         currentKey = key;
         currentDir = dir;
         const factor = dir === "asc" ? 1 : -1;
-        [tbody, mcards].forEach((container) => {{
+        [tbody, ecards, mcards].forEach((container) => {{
           const items = Array.from(container.children);
           items.sort((a, b) => (parseFloat(a.dataset[key] || 0) - parseFloat(b.dataset[key] || 0)) * factor);
           items.forEach((el) => container.appendChild(el));
@@ -758,7 +1851,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
       function applyFilter() {{
         const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-        [tbody, mcards].forEach((container) => {{
+        [tbody, ecards, mcards].forEach((container) => {{
           Array.from(container.children).forEach((el) => {{
             el.style.display = !q || (el.dataset.search || "").includes(q) ? "" : "none";
           }});
@@ -782,9 +1875,67 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         }});
       }});
       if (searchInput) searchInput.addEventListener("input", applyFilter);
+      if (resetBtn) {{
+        resetBtn.addEventListener("click", () => {{
+          if (searchInput) searchInput.value = "";
+          applyFilter();
+          applySort("index", "asc");
+        }});
+      }}
     }})();
 
-    // 返回顶部按钮
+    // Slide-Over Excerpt Drawer
+    (function () {{
+      const drawer = document.getElementById("excerptDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      const closeBtn = document.getElementById("drawerClose");
+      const metaEl = document.getElementById("drawerMeta");
+      const titleEl = document.getElementById("drawerTitle");
+      const kpisEl = document.getElementById("drawerKpis");
+      const bodyEl = document.getElementById("drawerBody");
+      const openBtn = document.getElementById("drawerOpenReport");
+      if (!drawer || !backdrop) return;
+
+      function closeDrawer() {{
+        drawer.hidden = true;
+        backdrop.hidden = true;
+      }}
+      function openDrawer(id) {{
+        const item = DRAWER_DATA[id];
+        if (!item) return;
+        metaEl.textContent = `${{item.code}} · ${{item.track}}`;
+        titleEl.textContent = item.name;
+        kpisEl.innerHTML = [
+          ["最新收盘价", item.price],
+          ["最新市值", item.cap],
+          ["距 07/17", item.change],
+          ["距 2 月高点", item.drawdown],
+          ["26年底合理", item.targetCap],
+          ["至年底空间", item.space],
+        ].map(([k, v]) => `<div class="drawer-kpi"><span>${{k}}</span><strong>${{v}}</strong></div>`).join("");
+        bodyEl.innerHTML = item.excerptHtml;
+        openBtn.setAttribute("href", `#${{item.id}}`);
+        openBtn.dataset.target = item.id;
+        drawer.hidden = false;
+        backdrop.hidden = false;
+      }}
+      document.addEventListener("click", (ev) => {{
+        const btn = ev.target.closest("[data-drawer-id]");
+        if (btn) openDrawer(btn.dataset.drawerId);
+      }});
+      if (openBtn) openBtn.addEventListener("click", closeDrawer);
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (ev) => {{ if (ev.key === "Escape") closeDrawer(); }});
+    }})();
+
+    // Smooth Chapter TOC Scroll + Back to Top
+    document.addEventListener("click", (ev) => {{
+      const chip = ev.target.closest("[data-scroll-to]");
+      if (!chip) return;
+      const target = document.getElementById(chip.dataset.scrollTo);
+      if (target) target.scrollIntoView({{ behavior: "smooth", block: "start" }});
+    }});
     (function () {{
       const btn = document.getElementById("backToTop");
       if (!btn) return;
