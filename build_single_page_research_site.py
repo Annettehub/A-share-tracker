@@ -501,7 +501,7 @@ html.dark .theme-switch { background: rgba(48, 42, 61, 0.7); }
   margin: 0 auto;
   padding: 24px 28px 64px;
 }
-.view { display: none; }
+.view { display: none; scroll-margin-top: 72px; }
 .view.active { display: block; }
 
 /* Typography & Editorial Cards */
@@ -815,6 +815,7 @@ html.dark .stale-warning { color: #ff857a; }
 #dashboardTable th.metric-cell, #dashboardTable td.metric-cell {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 #dashboardTable th.baseline, #dashboardTable td.baseline {
   background: var(--pw-baseline);
@@ -1148,16 +1149,18 @@ html.dark .rank-up-3 { background: rgba(132, 204, 22, 0.16); color: #d9f99d; }
 .mobile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .mobile-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .mobile-brand strong { font-size: 15px; font-weight: 700; color: var(--pw-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mobile-top-actions { display: flex; align-items: center; gap: 6px; }
+.mobile-top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .mobile-menu-button {
   height: 34px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 6px;
   border: 1px solid var(--pw-line);
   background: var(--pw-paper);
   color: var(--pw-ink);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .mobile-quick { display: flex; gap: 6px; padding-top: 8px; }
 .mobile-chip {
@@ -1742,6 +1745,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         mobileMenuButton.setAttribute("aria-expanded", "false");
       }}
       window.scrollTo(0, 0);
+      requestAnimationFrame(() => window.scrollTo(0, 0));
     }}
 
     if (topbarBack) {{
