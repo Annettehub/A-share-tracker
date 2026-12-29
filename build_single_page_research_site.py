@@ -1441,7 +1441,6 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <td class="metric-cell"><span class="num-strong">{price(c.get('current_price', c['start_price']))}</span></td>
           <td class="metric-cell"><span class="num-strong">{cap(c['current_market_cap'])}</span></td>
           <td class="metric-cell"><span class="num-plain">{html.escape(c['change_from_start'])}</span></td>
-          <td class="metric-cell">{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</td>
           <td class="metric-cell"><span class="num-plain">{cap(c['year_end_market_cap'])}</span></td>
           <td class="metric-cell">{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</td>
           <td class="metric-cell"><span class="score-pill">{float(c['recommendation_score']):.1f}</span>{fmt_score_delta(float(c['recommendation_score']), c.get('prev_recommendation_score'))}</td>
@@ -1471,7 +1470,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <div class="e-card-kpis">
             <div class="e-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
             <div class="e-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
-            <div class="e-kpi"><span>距 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
+            <div class="e-kpi"><span>27Q1 合理</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
             <div class="e-kpi"><span>至 27Q1 空间</span><strong>{html.escape(c['space'])}</strong></div>
           </div>
           <div>{format_source_note(c['source_note'], c['recommendation_score'])}</div>
@@ -1499,9 +1498,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             <div class="m-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
             <div class="m-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
             <div class="m-kpi"><span>距 07/17</span><strong>{html.escape(c['change_from_start'])}</strong></div>
-            <div class="m-kpi"><span>距 2 月高点</span><strong>{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</strong></div>
             <div class="m-kpi"><span>27Q1 合理</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
             <div class="m-kpi"><span>至 27Q1 空间</span><strong>{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</strong></div>
+            <div class="m-kpi"><span>27Q1 推荐</span><strong>{float(c['recommendation_score']):.1f}{fmt_score_delta(float(c['recommendation_score']), c.get('prev_recommendation_score'))}</strong></div>
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 {price(c['start_price'])} 元 / {cap(c['start_market_cap'])}）</summary>
@@ -1523,9 +1522,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 ["最新收盘价", f"{price(c.get('current_price', c['start_price']))} 元"],
                 ["最新市值", cap(c["current_market_cap"])],
                 ["距 07/17", c["change_from_start"]],
-                ["距 2 月高点", str(c.get("drawdown_from_recent_high", "-"))],
                 ["27Q1 合理市值", cap(c["year_end_market_cap"])],
                 ["至 27Q1 空间", c["space"]],
+                ["27Q1 推荐指数", f"{float(c['recommendation_score']):.1f}"],
             ],
             "bodyHtml": format_source_note(c["source_note"], c["recommendation_score"]),
             "reportId": c["id"],
@@ -1685,7 +1684,6 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 <div class="quote-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
                 <div class="quote-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
                 <div class="quote-kpi"><span>距 07/17 变化</span><strong>{html.escape(c['change_from_start'])}</strong></div>
-                <div class="quote-kpi"><span>距近 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
                 <div class="quote-kpi"><span>27Q1 合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
                 <div class="quote-kpi"><span>目前至 27Q1 空间</span><strong>{html.escape(c['space'])}</strong></div>
                 <div class="quote-kpi"><span>27Q1 推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
@@ -1875,7 +1873,6 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
               <button class="sort-btn" type="button" data-sort="space" data-dir="desc">27Q1 空间</button>
               <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点</button>
-              <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
               <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
             </div>
           </div>
@@ -1893,7 +1890,6 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                     <th class="metric-cell sortable" data-sort="price">{quote_day} 收盘价</th>
                     <th class="metric-cell sortable" data-sort="cap">{quote_day} 市值</th>
                     <th class="metric-cell sortable" data-sort="change">距起点变化</th>
-                    <th class="metric-cell sortable" data-sort="drawdown">距高点跌幅</th>
                     <th class="metric-cell sortable" data-sort="targetcap">27Q1 合理</th>
                     <th class="metric-cell sortable" data-sort="space">至 27Q1 空间</th>
                     <th class="metric-cell sortable" data-sort="score">推荐(变化)</th>
@@ -1911,7 +1907,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
           <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
 
-          <p class="note">「距高点跌幅」按最近 2 个月日线最高股价计算；「27Q1 合理」与推荐指数取自 2026-12-25《2027 Q1 投资建议》表的中间市值估算（括号内为相对 11.01 版推荐指数变化）；摘录按时间倒序展示，历史买点均为当时观点，不构成投资建议。徽章说明：绿色为「至 27Q1 空间」前 3 名，红 / 橙 / 黄为「距高点跌幅」最深前 3 名。</p>
+          <p class="note">「27Q1 合理」与推荐指数取自 2026-12-25《2027 Q1 投资建议》表的中间市值估算（括号内为相对 11.01 版推荐指数变化）；摘录按时间倒序展示，历史买点均为当时观点，不构成投资建议。徽章说明：绿色为「至 27Q1 空间」前 3 名。</p>
         </section>
 
         <section class="view" id="ratings">
