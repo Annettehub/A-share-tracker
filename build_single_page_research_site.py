@@ -11,6 +11,34 @@ from build_research_site import IMAGE_SOURCE, OUTPUTS, DEST, SITE_TITLE, cap, pr
 TARGET_HTML = "2026 H2 吴梓豪A股公司追踪 2026.7.html"
 MARKET_DATA = DEST / "market-data.json"
 WEEKLY_OBSERVATIONS = DEST / "weekly-observations.json"
+RATINGS_2027Q1 = DEST / "ratings-2027q1.json"
+
+
+def load_ratings_2027q1() -> dict | None:
+    if not RATINGS_2027Q1.exists():
+        return None
+    return json.loads(RATINGS_2027Q1.read_text(encoding="utf-8"))
+
+
+def fmt_metric(val: object, suffix: str = "") -> str:
+    if val is None or val == "" or val == "NA":
+        return "—"
+    if isinstance(val, (int, float)):
+        if float(val).is_integer():
+            return f"{int(val):,}{suffix}"
+        return f"{val:,.1f}{suffix}"
+    return f"{val}{suffix}"
+
+
+def fmt_score_delta(score: float, prev: float | None) -> str:
+    if prev is None:
+        return '<span class="delta-new">NEW</span>'
+    diff = round(score - prev, 1)
+    if diff > 0:
+        return f'<span class="delta-up">+{diff:.1f}</span>'
+    if diff < 0:
+        return f'<span class="delta-down">{diff:.1f}</span>'
+    return '<span class="delta-flat">0.0</span>'
 
 
 def trim_repeated_company_heading(companies: list[dict]) -> None:
@@ -68,18 +96,20 @@ def ranked_metric(value: object, kind: str, rank: object | None) -> str:
 
 
 def format_source_note(value: object, recommendation_score: object) -> str:
-    """Render the recommendation score and date-tagged historical research excerpts."""
+    """Render the recommendation score and date-tagged historical research excerpts (newest first)."""
     note = html.escape(str(value)).strip()
     label_map = {
         "一更：": '<span class="ver-tag">07.17 一更</span>',
         "二更：": '<span class="ver-tag">08 月二更</span>',
-        "三更：": '<span class="ver-tag ver-latest">09.07 三更</span>',
+        "三更：": '<span class="ver-tag">09.07 三更</span>',
+        "四更：": '<span class="ver-tag">11.01 四更</span>',
+        "五更：": '<span class="ver-tag ver-latest">12.25 五更</span>',
     }
-    has_markers = bool(re.search(r"一更：|二更：|三更：", note))
-    if not has_markers:
-        updates = f'<div class="excerpt-line"><span class="ver-tag ver-latest">09.07 摘录</span>{note}</div>'
+    marker_pat = r"(一更：|二更：|三更：|四更：|五更：)"
+    if not re.search(marker_pat, note):
+        updates = f'<div class="excerpt-line"><span class="ver-tag ver-latest">12.25 摘录</span>{note}</div>'
     else:
-        parts = re.split(r"(一更：|二更：|三更：)", note)
+        parts = re.split(marker_pat, note)
         lines = []
         if parts[0].strip():
             lines.append(f'<div class="excerpt-line"><span class="ver-tag">08 月摘录</span>{parts[0].strip()}</div>')
@@ -88,10 +118,11 @@ def format_source_note(value: object, recommendation_score: object) -> str:
             body = parts[idx + 1].strip() if idx + 1 < len(parts) else ""
             if body:
                 lines.append(f'<div class="excerpt-line">{label_map[marker]}{body}</div>')
+        lines.reverse()
         updates = "".join(lines)
     return (
-        f'<div class="excerpt-head"><strong>推荐指数 {float(recommendation_score):.1f}</strong>'
-        f'<span class="excerpt-date-chip">截至 2026-09-07 观点</span></div>{updates}'
+        f'<div class="excerpt-head"><strong>27Q1 推荐指数 {float(recommendation_score):.1f}</strong>'
+        f'<span class="excerpt-date-chip">截至 2026-12-25 · 新观点置顶</span></div>{updates}'
     )
 
 
@@ -788,23 +819,24 @@ html.dark .stale-warning { color: #ff857a; }
   border-radius: 8px;
   box-shadow: var(--pw-shadow-xs);
 }
-#dashboardTable {
+#dashboardTable, #ratingsTable {
   width: 100%;
   min-width: 960px;
   border-collapse: collapse;
   background: var(--pw-paper);
 }
-#dashboardTable th, #dashboardTable td {
-  padding: 12px 11px;
+#ratingsTable { min-width: 1020px; }
+#dashboardTable th, #dashboardTable td, #ratingsTable th, #ratingsTable td {
+  padding: 11px 10px;
   border-bottom: 1px solid var(--pw-line);
   font-size: 13px;
   line-height: 1.45;
   vertical-align: middle;
 }
-#dashboardTable tbody tr:last-child td { border-bottom: 0; }
-#dashboardTable tbody tr { transition: background .1s ease; }
-#dashboardTable tbody tr:hover td { background: var(--pw-paper-2); }
-#dashboardTable th {
+#dashboardTable tbody tr:last-child td, #ratingsTable tbody tr:last-child td { border-bottom: 0; }
+#dashboardTable tbody tr, #ratingsTable tbody tr { transition: background .1s ease; }
+#dashboardTable tbody tr:hover td, #ratingsTable tbody tr:hover td { background: var(--pw-paper-2); }
+#dashboardTable th, #ratingsTable th {
   background: var(--pw-paper-2);
   color: var(--pw-muted);
   font-size: 12px;
@@ -812,7 +844,8 @@ html.dark .stale-warning { color: #ff857a; }
   text-align: left;
   white-space: nowrap;
 }
-#dashboardTable th.metric-cell, #dashboardTable td.metric-cell {
+#dashboardTable th.metric-cell, #dashboardTable td.metric-cell,
+#ratingsTable th.metric-cell, #ratingsTable td.metric-cell {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -822,16 +855,60 @@ html.dark .stale-warning { color: #ff857a; }
   color: var(--pw-muted);
 }
 #dashboardTable tbody tr:hover td.baseline { background: var(--pw-paper-2); }
-#dashboardTable th:first-child, #dashboardTable td:first-child {
+#dashboardTable th:first-child, #dashboardTable td:first-child,
+#ratingsTable th:first-child, #ratingsTable td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   background: var(--pw-paper);
   box-shadow: 1px 0 0 var(--pw-line);
-  min-width: 136px;
+  min-width: 126px;
 }
-#dashboardTable th:first-child { background: var(--pw-paper-2); z-index: 2; }
-#dashboardTable tbody tr:hover td:first-child { background: var(--pw-paper-2); }
+#dashboardTable th:first-child, #ratingsTable th:first-child { background: var(--pw-paper-2); z-index: 2; }
+#dashboardTable tbody tr:hover td:first-child, #ratingsTable tbody tr:hover td:first-child { background: var(--pw-paper-2); }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+.filter-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-paper);
+  color: var(--pw-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.filter-chip:hover { background: var(--pw-paper-2); color: var(--pw-ink); }
+.filter-chip.active { background: var(--pw-violet); border-color: var(--pw-violet); color: #fbfaf7; font-weight: 600; }
+.tier-chip.active { background: var(--pw-ink); border-color: var(--pw-ink); color: var(--pw-canvas); }
+.ratings-count-bar { font-size: 12px; color: var(--pw-muted); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.core-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--pw-violet-soft);
+  color: var(--pw-violet);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.delta-up { font-family: var(--pw-font-mono); font-size: 11px; color: #166534; margin-left: 4px; }
+.delta-down { font-family: var(--pw-font-mono); font-size: 11px; color: #912018; margin-left: 4px; }
+.delta-flat { font-family: var(--pw-font-mono); font-size: 11px; color: var(--pw-info); margin-left: 4px; }
+.delta-new { font-family: var(--pw-font-mono); font-size: 10px; padding: 1px 4px; border-radius: 4px; background: var(--pw-violet); color: #fbfaf7; margin-left: 4px; }
+html.dark .delta-up { color: #86efac; }
+html.dark .delta-down { color: #fda29b; }
+.space-pos { font-family: var(--pw-font-mono); color: #166534; font-weight: 600; }
+.space-neg { font-family: var(--pw-font-mono); color: #912018; }
+html.dark .space-pos { color: #86efac; }
+html.dark .space-neg { color: #fda29b; }
+.score-high { background: #dcfce7; color: #166534; }
+.score-low { background: #fee4e2; color: #912018; }
+html.dark .score-high { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+html.dark .score-low { background: rgba(240, 68, 56, 0.22); color: #fda29b; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--pw-ink); }
 .company-link {
@@ -1255,7 +1332,7 @@ html.dark .rank-up-3 { background: rgba(132, 204, 22, 0.16); color: #d9f99d; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .summary-tile strong { font-size: 17px; }
   .tabs-toolbar { flex-direction: column; align-items: stretch; }
-  #tablePanel, .table-caption, #cardsPanel { display: none !important; }
+  #tablePanel, .table-caption, #cardsPanel, #ratingsTableWrap { display: none !important; }
   .mobile-cards { display: grid; gap: 12px; }
   .article-head { flex-direction: column; }
 }
@@ -1290,12 +1367,18 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
     home_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>'
     dash_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>'
+    list_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'
     brand_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg>'
+
+    ratings_data = load_ratings_2027q1() or {"edition": "2027Q1", "report_date": "2026-12-25", "records": []}
+    ratings_records = ratings_data.get("records", [])
+    ratings_count = len(ratings_records)
 
     nav_main = "\n".join(
         [
             f'<a class="nav-main" href="#home" data-target="home">{home_icon}<span>研究首页</span></a>',
-            f'<a class="nav-main" href="#dashboard" data-target="dashboard">{dash_icon}<span>公司池仪表盘</span><span class="nav-badge">{len(dashboard_companies)}</span></a>',
+            f'<a class="nav-main" href="#dashboard" data-target="dashboard">{dash_icon}<span>核心公司池</span><span class="nav-badge">{len(dashboard_companies)}</span></a>',
+            f'<a class="nav-main" href="#ratings" data-target="ratings">{list_icon}<span>27Q1 全市场表</span><span class="nav-badge">{ratings_count}</span></a>',
         ]
     )
     nav_companies = "\n".join(
@@ -1307,13 +1390,15 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     mobile_main = "\n".join(
         [
             '<a class="mobile-chip" href="#home" data-target="home">首页</a>',
-            '<a class="mobile-chip" href="#dashboard" data-target="dashboard">仪表盘</a>',
+            '<a class="mobile-chip" href="#dashboard" data-target="dashboard">核心池</a>',
+            f'<a class="mobile-chip" href="#ratings" data-target="ratings">27Q1 全表 ({ratings_count})</a>',
         ]
     )
     mobile_menu_main = "\n".join(
         [
             '<a class="mobile-menu-link" href="#home" data-target="home">研究首页</a>',
-            '<a class="mobile-menu-link" href="#dashboard" data-target="dashboard">公司池仪表盘</a>',
+            '<a class="mobile-menu-link" href="#dashboard" data-target="dashboard">核心公司池</a>',
+            f'<a class="mobile-menu-link" href="#ratings" data-target="ratings">2027Q1 全市场评分表<small>{ratings_count} 家 A+H 股</small></a>',
         ]
     )
     mobile_companies = "\n".join(
@@ -1359,7 +1444,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <td class="metric-cell">{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</td>
           <td class="metric-cell"><span class="num-plain">{cap(c['year_end_market_cap'])}</span></td>
           <td class="metric-cell">{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</td>
-          <td class="metric-cell"><span class="score-pill">{float(c['recommendation_score']):.1f}</span></td>
+          <td class="metric-cell"><span class="score-pill">{float(c['recommendation_score']):.1f}</span>{fmt_score_delta(float(c['recommendation_score']), c.get('prev_recommendation_score'))}</td>
           <td class="metric-cell"><button class="excerpt-trigger" type="button" data-drawer-id="{c['id']}">摘录</button></td>
         </tr>
         """.strip()
@@ -1387,7 +1472,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             <div class="e-kpi"><span>{quote_day} 收盘价</span><strong>{price(c.get('current_price', c['start_price']))} 元</strong></div>
             <div class="e-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
             <div class="e-kpi"><span>距 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
-            <div class="e-kpi"><span>至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
+            <div class="e-kpi"><span>至 27Q1 空间</span><strong>{html.escape(c['space'])}</strong></div>
           </div>
           <div>{format_source_note(c['source_note'], c['recommendation_score'])}</div>
         </article>
@@ -1415,8 +1500,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             <div class="m-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
             <div class="m-kpi"><span>距 07/17</span><strong>{html.escape(c['change_from_start'])}</strong></div>
             <div class="m-kpi"><span>距 2 月高点</span><strong>{ranked_metric(c.get('drawdown_from_recent_high', '-'), 'down', c.get('drawdown_rank'))}</strong></div>
-            <div class="m-kpi"><span>26 年底合理</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
-            <div class="m-kpi"><span>至年底空间</span><strong>{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</strong></div>
+            <div class="m-kpi"><span>27Q1 合理</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
+            <div class="m-kpi"><span>至 27Q1 空间</span><strong>{ranked_metric(c['space'], 'up', c.get('upside_rank'))}</strong></div>
           </div>
           <details>
             <summary>查看研报摘录（07/17 起点 {price(c['start_price'])} 元 / {cap(c['start_market_cap'])}）</summary>
@@ -1429,24 +1514,152 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
     drawer_payload = {
         c["id"]: {
+            "kind": "core",
             "id": c["id"],
             "name": c["name"],
             "code": c["code"],
             "track": c["track"],
-            "price": f"{price(c.get('current_price', c['start_price']))} 元",
-            "cap": cap(c["current_market_cap"]),
-            "start": f"{price(c['start_price'])} 元 / {cap(c['start_market_cap'])}",
-            "change": c["change_from_start"],
-            "drawdown": str(c.get("drawdown_from_recent_high", "-")),
-            "targetCap": cap(c["year_end_market_cap"]),
-            "space": c["space"],
-            "excerptHtml": format_source_note(c["source_note"], c["recommendation_score"]),
+            "kpis": [
+                ["最新收盘价", f"{price(c.get('current_price', c['start_price']))} 元"],
+                ["最新市值", cap(c["current_market_cap"])],
+                ["距 07/17", c["change_from_start"]],
+                ["距 2 月高点", str(c.get("drawdown_from_recent_high", "-"))],
+                ["27Q1 合理市值", cap(c["year_end_market_cap"])],
+                ["至 27Q1 空间", c["space"]],
+            ],
+            "bodyHtml": format_source_note(c["source_note"], c["recommendation_score"]),
+            "reportId": c["id"],
         }
         for c in dashboard_companies
     }
+
+    # Build 2027Q1 full-market ratings data, table rows, mobile cards & drawer entries
+    cat_counts: dict[str, int] = {}
+    for rec in ratings_records:
+        cat_counts[rec["category"]] = cat_counts.get(rec["category"], 0) + 1
+    cat_chips_html = "\n".join(
+        [f'<button class="filter-chip active" type="button" data-cat="ALL">全部 ({ratings_count})</button>']
+        + [
+            f'<button class="filter-chip" type="button" data-cat="{html.escape(cat)}">{html.escape(cat)} ({cnt})</button>'
+            for cat, cnt in cat_counts.items()
+        ]
+    )
+    strong_count = sum(1 for r in ratings_records if r["score"] >= 7.5)
+    pos_space_count = sum(1 for r in ratings_records if (r.get("space_27q1_pct") or 0) > 0)
+    avg_rating_score = (
+        f"{sum(r['score'] for r in ratings_records) / ratings_count:.2f}"
+        if ratings_count
+        else "-"
+    )
+
+    ratings_rows_list = []
+    ratings_mobile_list = []
+    for idx, r in enumerate(ratings_records):
+        rid = f"r-{idx}"
+        score_val = float(r["score"])
+        prev_val = r.get("prev_score")
+        delta_val = r.get("score_delta")
+        space_val = r.get("space_27q1_pct", 0)
+        pe26_num = r["pe_26"] if isinstance(r["pe_26"], (int, float)) else 99999
+        pe27_num = r["pe_27"] if isinstance(r["pe_27"], (int, float)) else 99999
+        p26_num = r["profit_26_yi"] if isinstance(r["profit_26_yi"], (int, float)) else -99999
+        p27_num = r["profit_27_yi"] if isinstance(r["profit_27_yi"], (int, float)) else -99999
+        score_cls = "score-pill score-high" if score_val >= 7.5 else ("score-pill score-low" if score_val <= 6.0 else "score-pill")
+        space_cls = "space-pos" if space_val > 0 else ("space-neg" if space_val < 0 else "num-plain")
+        space_str = f"{space_val:+d}%" if isinstance(space_val, int) else f"{space_val:+.1f}%"
+        search_blob = html.escape(f"{r['name']} {r['category']} {r['note']}".lower())
+        core_id = r.get("core_id") or ""
+        name_cell = (
+            f'<a class="company-link" href="#{core_id}" data-target="{core_id}">{html.escape(r["name"])}<span class="core-badge">核心池</span></a>'
+            if core_id
+            else f'<strong class="company-link">{html.escape(r["name"])}</strong>'
+        )
+        ratings_rows_list.append(
+            f"""
+            <tr data-index="{idx}" data-cat="{html.escape(r['category'])}" data-core="{1 if core_id else 0}"
+                data-search="{search_blob}" data-score="{score_val:.2f}" data-delta="{delta_val if delta_val is not None else 0:.2f}"
+                data-space="{space_val:.2f}" data-cap="{float(r['market_cap_yi']):.2f}"
+                data-targetcap="{float(r['target_cap_27q1_yi']):.2f}" data-p26="{p26_num:.2f}" data-p27="{p27_num:.2f}"
+                data-pe26="{pe26_num:.2f}" data-pe27="{pe27_num:.2f}">
+              <td>{name_cell}</td>
+              <td class="track-cell">{html.escape(r['category'])}</td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['price'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['market_cap_yi'], ' 亿')}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_26_yi'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_27_yi'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_26'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_27'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_std_27q1'])}</span></td>
+              <td class="metric-cell"><span class="num-strong">{fmt_metric(r['target_cap_27q1_yi'], ' 亿')}</span></td>
+              <td class="metric-cell"><span class="{space_cls}">{space_str}</span></td>
+              <td class="metric-cell"><span class="{score_cls}">{score_val:.1f}</span>{fmt_score_delta(score_val, prev_val)}</td>
+              <td class="metric-cell"><button class="excerpt-trigger" type="button" data-drawer-id="{rid}">点评</button></td>
+            </tr>
+            """.strip()
+        )
+        m_title = (
+            f'<a href="#{core_id}" data-target="{core_id}">{html.escape(r["name"])}<span class="core-badge">核心池</span></a>'
+            if core_id
+            else f'<strong>{html.escape(r["name"])}</strong>'
+        )
+        ratings_mobile_list.append(
+            f"""
+            <div class="m-card" data-index="{idx}" data-cat="{html.escape(r['category'])}" data-core="{1 if core_id else 0}"
+                 data-search="{search_blob}" data-score="{score_val:.2f}" data-delta="{delta_val if delta_val is not None else 0:.2f}"
+                 data-space="{space_val:.2f}" data-cap="{float(r['market_cap_yi']):.2f}"
+                 data-targetcap="{float(r['target_cap_27q1_yi']):.2f}" data-p26="{p26_num:.2f}" data-p27="{p27_num:.2f}"
+                 data-pe26="{pe26_num:.2f}" data-pe27="{pe27_num:.2f}">
+              <div class="m-card-head">
+                {m_title}
+                <small><span class="{score_cls}">{score_val:.1f}</span>{fmt_score_delta(score_val, prev_val)}</small>
+              </div>
+              <div class="m-card-track">{html.escape(r['category'])} · 12.25 股价 {fmt_metric(r['price'])} / 市值 {fmt_metric(r['market_cap_yi'], ' 亿')}</div>
+              <div class="m-card-grid">
+                <div class="m-kpi"><span>26 / 27 利润</span><strong>{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}</strong></div>
+                <div class="m-kpi"><span>27Q1 合理</span><strong>{fmt_metric(r['target_cap_27q1_yi'], ' 亿')}</strong></div>
+                <div class="m-kpi"><span>至 27Q1 空间</span><strong class="{space_cls}">{space_str}</strong></div>
+                <div class="m-kpi"><span>26 前瞻 PE</span><strong>{fmt_metric(r['pe_26'])}</strong></div>
+                <div class="m-kpi"><span>27 前瞻 PE</span><strong>{fmt_metric(r['pe_27'])}</strong></div>
+                <div class="m-kpi"><span>27Q1 PE 线</span><strong>{fmt_metric(r['pe_std_27q1'])}</strong></div>
+              </div>
+              <details>
+                <summary>查看 12.25 完整评估说明</summary>
+                <div class="excerpt-line" style="margin-top:6px;">{html.escape(r['note'])}</div>
+              </details>
+            </div>
+            """.strip()
+        )
+        prev_txt = f"{prev_val:.1f} → {score_val:.1f}" if prev_val is not None else f"新增 → {score_val:.1f}"
+        drawer_payload[rid] = {
+            "kind": "rating",
+            "id": rid,
+            "name": r["name"],
+            "code": f"2027Q1 评估 · {r['category']}",
+            "track": f"基准日 {ratings_data.get('report_date', '2026-12-25')}",
+            "kpis": [
+                ["12.25 股价", f"{fmt_metric(r['price'])}"],
+                ["12.25 市值", fmt_metric(r["market_cap_yi"], " 亿")],
+                ["27Q1 合理市值", fmt_metric(r["target_cap_27q1_yi"], " 亿")],
+                ["表内 27Q1 空间", space_str],
+                ["26 / 27 利润(亿)", f"{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}"],
+                ["26 / 27 前瞻PE", f"{fmt_metric(r['pe_26'])} / {fmt_metric(r['pe_27'])}"],
+                ["TTM PE / 区间", f"{fmt_metric(r['ttm_pe'])}（{r['ttm_range']}）"],
+                ["27Q1 PE 标准线", fmt_metric(r["pe_std_27q1"])],
+                ["推荐指数变化", prev_txt],
+            ],
+            "bodyHtml": (
+                f'<div class="excerpt-head"><strong>2027Q1 点评说明</strong>'
+                f'<span class="excerpt-date-chip">{html.escape(ratings_data.get("report_date", "2026-12-25"))}</span></div>'
+                f'<div class="excerpt-line"><span class="ver-tag ver-latest">27Q1</span>{html.escape(r["note"])}</div>'
+            ),
+            "reportId": core_id or "",
+        }
+
+    ratings_rows_html = "\n".join(ratings_rows_list)
+    ratings_mobile_html = "\n".join(ratings_mobile_list)
     drawer_json = json.dumps(drawer_payload, ensure_ascii=False).replace("</", "<\\/")
 
-    view_titles = {"home": "研究首页", "dashboard": "公司池仪表盘"}
+    view_titles = {"home": "研究首页", "dashboard": "核心公司池", "ratings": "2027Q1 全市场评分表"}
     company_view_blocks = []
     for c in companies:
         view_titles[c["id"]] = f"公司研报 / {c['name']}"
@@ -1473,9 +1686,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 <div class="quote-kpi"><span>{quote_day} 市值</span><strong>{cap(c['current_market_cap'])}</strong></div>
                 <div class="quote-kpi"><span>距 07/17 变化</span><strong>{html.escape(c['change_from_start'])}</strong></div>
                 <div class="quote-kpi"><span>距近 2 月高点</span><strong>{html.escape(str(c.get('drawdown_from_recent_high', '-')))}</strong></div>
-                <div class="quote-kpi"><span>26 年底合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
-                <div class="quote-kpi"><span>目前至年底空间</span><strong>{html.escape(c['space'])}</strong></div>
-                <div class="quote-kpi"><span>本期推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
+                <div class="quote-kpi"><span>27Q1 合理市值</span><strong>{cap(c['year_end_market_cap'])}</strong></div>
+                <div class="quote-kpi"><span>目前至 27Q1 空间</span><strong>{html.escape(c['space'])}</strong></div>
+                <div class="quote-kpi"><span>27Q1 推荐指数</span><strong>{float(c['recommendation_score']):.1f}</strong></div>
               </div>
               {toc_html}
               <div class="markdown-body">{anchored_html}</div>
@@ -1534,7 +1747,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         <div class="brand-mark">{brand_svg}</div>
         <div class="brand-text">
           <strong>A-Share Tracker</strong>
-          <span>2026 H2 研究追踪</span>
+          <span>2027 Q1 评估追踪</span>
         </div>
       </a>
       <nav class="nav-group" aria-label="主导航">
@@ -1543,7 +1756,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       <div class="nav-divider"></div>
       <div class="nav-section-label">
         <span>公司研报</span>
-        <span>年底空间</span>
+        <span>27Q1 空间</span>
       </div>
       <nav class="nav-scroll" aria-label="公司目录">
         {nav_companies}
@@ -1584,7 +1797,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <h1 class="hero-title">{SITE_TITLE}</h1>
               <p class="lead">本页面以吴梓豪「半导体大佬的会议室」2026H2 A+H 股观察池为基础，接入 {len(companies)} 家公司的个人驱动因素研读资料。用于长期理解公司、跟踪产业变化与记录市值相对起点演变，不构成投资建议。</p>
               <div class="hero-actions">
-                <a class="btn-ink" href="#dashboard" data-target="dashboard">进入公司池仪表盘 →</a>
+                <a class="btn-ink" href="#dashboard" data-target="dashboard">进入核心公司池 →</a>
+                <a class="btn-soft" href="#ratings" data-target="ratings">浏览 2027Q1 全市场 {ratings_count} 股</a>
               </div>
             </div>
             <div class="hero-metrics">
@@ -1613,9 +1827,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
         <section class="view" id="dashboard">
           <div class="dash-head">
-            <p class="eyebrow">Dashboard</p>
-            <h1>公司池市值跟踪仪表盘</h1>
-            <p class="lead">所有公司以 2026-07-17 为起点，工作日收盘后自动更新最新价与总市值。</p>
+            <p class="eyebrow">Dashboard · 2027Q1 评估口径</p>
+            <h1>核心公司池市值跟踪仪表盘</h1>
+            <p class="lead">核心 11 家公司以 2026-07-17 为起点，工作日 15:35 收盘后自动更新最新价与总市值；合理市值与推荐指数已更新至 2026-12-25《2027 Q1 投资建议》版。</p>
             <div class="dash-meta-line">{market_note}</div>
           </div>
 
@@ -1631,12 +1845,12 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <small>基准日：2026-07-17</small>
             </div>
             <div class="summary-tile">
-              <span>年底空间最大</span>
+              <span>27Q1 空间最大</span>
               <strong>{html.escape(top_space_co['space'])}</strong>
               <small>{html.escape(top_space_co['name'])}（{cap(top_space_co['current_market_cap'])} → {cap(top_space_co['year_end_market_cap'])}）</small>
             </div>
             <div class="summary-tile">
-              <span>推荐指数最高</span>
+              <span>27Q1 推荐最高</span>
               <strong>{float(top_score_co['recommendation_score']):.1f} 分</strong>
               <small>{html.escape(top_score_co['name'])} · {html.escape(top_score_co['track'])}</small>
             </div>
@@ -1659,7 +1873,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <span class="sort-label">排序：</span>
               <button class="sort-btn active" type="button" data-sort="index" data-dir="asc">默认</button>
               <button class="sort-btn" type="button" data-sort="score" data-dir="desc">推荐指数</button>
-              <button class="sort-btn" type="button" data-sort="space" data-dir="desc">年底空间</button>
+              <button class="sort-btn" type="button" data-sort="space" data-dir="desc">27Q1 空间</button>
               <button class="sort-btn" type="button" data-sort="change" data-dir="desc">距起点</button>
               <button class="sort-btn" type="button" data-sort="drawdown" data-dir="asc">回撤幅度</button>
               <button class="sort-btn" type="button" data-sort="cap" data-dir="desc">最新市值</button>
@@ -1680,9 +1894,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                     <th class="metric-cell sortable" data-sort="cap">{quote_day} 市值</th>
                     <th class="metric-cell sortable" data-sort="change">距起点变化</th>
                     <th class="metric-cell sortable" data-sort="drawdown">距高点跌幅</th>
-                    <th class="metric-cell sortable" data-sort="targetcap">26年底合理</th>
-                    <th class="metric-cell sortable" data-sort="space">至年底空间</th>
-                    <th class="metric-cell sortable" data-sort="score">推荐</th>
+                    <th class="metric-cell sortable" data-sort="targetcap">27Q1 合理</th>
+                    <th class="metric-cell sortable" data-sort="space">至 27Q1 空间</th>
+                    <th class="metric-cell sortable" data-sort="score">推荐(变化)</th>
                     <th class="metric-cell">观点</th>
                   </tr>
                 </thead>
@@ -1697,7 +1911,101 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
           <div class="mobile-cards" id="mobileCards">{mobile_cards}</div>
 
-          <p class="note">「距高点跌幅」按最近 2 个月日线最高股价计算；「26年底合理」取自 09.07 评分表的合理市值估算；摘录中提及的价格区间均为对应日期标签时的历史观点，不构成投资建议。徽章说明：绿色为「至年底空间」前 3 名，红 / 橙 / 黄为「距高点跌幅」最深前 3 名。</p>
+          <p class="note">「距高点跌幅」按最近 2 个月日线最高股价计算；「27Q1 合理」与推荐指数取自 2026-12-25《2027 Q1 投资建议》表的中间市值估算（括号内为相对 11.01 版推荐指数变化）；摘录按时间倒序展示，历史买点均为当时观点，不构成投资建议。徽章说明：绿色为「至 27Q1 空间」前 3 名，红 / 橙 / 黄为「距高点跌幅」最深前 3 名。</p>
+        </section>
+
+        <section class="view" id="ratings">
+          <div class="dash-head">
+            <p class="eyebrow">2027 Q1 Full Market Ratings · {html.escape(ratings_data.get('report_date', '2026-12-25'))}</p>
+            <h1>2027Q1 全市场评分表</h1>
+            <p class="lead">完整收录吴梓豪《2027 Q1 投资建议 - A+H股》（2026-12-25 版）全部 {ratings_count} 家标的，支持按赛道、推荐分段、点评关键词检索与多列排序。</p>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-tile">
+              <span>覆盖标的</span>
+              <strong>{ratings_count} 家 A+H 股</strong>
+              <small>覆盖 {len(cat_counts)} 个细分赛道</small>
+            </div>
+            <div class="summary-tile">
+              <span>强推标的（≥ 7.5）</span>
+              <strong>{strong_count} 家</strong>
+              <small>点击下方筛选一键查看</small>
+            </div>
+            <div class="summary-tile">
+              <span>27Q1 正空间标的</span>
+              <strong>{pos_space_count} 家</strong>
+              <small>按 2026-12-25 基准市值测算</small>
+            </div>
+            <div class="summary-tile">
+              <span>全表平均推荐指数</span>
+              <strong>{avg_rating_score} 分</strong>
+              <small>满分 10 分（弱 1 ~ 强 10）</small>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input class="dashboard-search" id="ratingsSearch" type="search" placeholder="搜索股票名、赛道或点评关键词（如 Rubin、CPO、解禁、避开、存储）...">
+            </div>
+            <button class="btn-ink search-reset" id="ratingsResetBtn" type="button">重置</button>
+          </div>
+
+          <div class="filter-bar" id="ratingsTierBar" aria-label="评分分段筛选">
+            <span class="sort-label">分组：</span>
+            <button class="filter-chip tier-chip active" type="button" data-tier="all">全部</button>
+            <button class="filter-chip tier-chip" type="button" data-tier="strong">≥ 7.5 强推</button>
+            <button class="filter-chip tier-chip" type="button" data-tier="focus">≥ 7.0 重点</button>
+            <button class="filter-chip tier-chip" type="button" data-tier="caution">≤ 6.0 谨慎</button>
+            <button class="filter-chip tier-chip" type="button" data-tier="core">核心池 11 家</button>
+          </div>
+
+          <div class="filter-bar" id="ratingsCatBar" aria-label="概念类型筛选">
+            {cat_chips_html}
+          </div>
+
+          <div class="tabs-toolbar" style="border-bottom:1px solid var(--pw-line);margin-bottom:10px;">
+            <div class="ratings-count-bar" style="margin:0;padding-bottom:8px;">
+              <span>当前匹配：<strong id="ratingsMatchCount">{ratings_count}</strong> / {ratings_count} 家</span>
+            </div>
+            <div class="sort-group" id="ratingsSortGroup">
+              <span class="sort-label">排序：</span>
+              <button class="sort-btn active" type="button" data-rsort="index" data-rdir="asc">原表顺序</button>
+              <button class="sort-btn" type="button" data-rsort="score" data-rdir="desc">推荐指数</button>
+              <button class="sort-btn" type="button" data-rsort="space" data-rdir="desc">27Q1 空间</button>
+              <button class="sort-btn" type="button" data-rsort="pe27" data-rdir="asc">27 前瞻 PE</button>
+              <button class="sort-btn" type="button" data-rsort="targetcap" data-rdir="desc">27Q1 合理市值</button>
+              <button class="sort-btn" type="button" data-rsort="delta" data-rdir="desc">评分变化</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="ratingsTableWrap">
+            <table id="ratingsTable">
+              <thead>
+                <tr>
+                  <th>股票名</th>
+                  <th>概念类型</th>
+                  <th class="metric-cell">12.25 股价</th>
+                  <th class="metric-cell sortable" data-rsort="cap">12.25 市值</th>
+                  <th class="metric-cell sortable" data-rsort="p26">26 利润</th>
+                  <th class="metric-cell sortable" data-rsort="p27">27 利润</th>
+                  <th class="metric-cell sortable" data-rsort="pe26">26 PE</th>
+                  <th class="metric-cell sortable" data-rsort="pe27">27 PE</th>
+                  <th class="metric-cell">PE 线</th>
+                  <th class="metric-cell sortable" data-rsort="targetcap">27Q1 合理</th>
+                  <th class="metric-cell sortable" data-rsort="space">27Q1 空间</th>
+                  <th class="metric-cell sortable" data-rsort="score">推荐(变化)</th>
+                  <th class="metric-cell">说明</th>
+                </tr>
+              </thead>
+              <tbody id="ratingsBody">{ratings_rows_html}</tbody>
+            </table>
+          </div>
+
+          <div class="mobile-cards" id="ratingsMobileCards">{ratings_mobile_html}</div>
+
+          <p class="note">数据来源：2026-12-25《2027 Q1 投资建议 - A+H股》评估表；表中股价、市值与空间为 12-25 报告基准日口径（核心 11 家实时动态行情请看「核心公司池」）；利润与市值单位为亿元，PE 线为 2027Q1 PE 标准线；不构成投资建议。</p>
         </section>
 
         {company_views}
@@ -1739,7 +2047,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       views.forEach((view) => view.classList.toggle("active", view.id === target));
       navLinks.forEach((link) => link.classList.toggle("active", link.dataset.target === target));
       if (topbarCrumb) topbarCrumb.textContent = VIEW_TITLES[target] || "{SITE_TITLE}";
-      if (topbarBack) topbarBack.hidden = target === "home" || target === "dashboard";
+      if (topbarBack) topbarBack.hidden = target === "home" || target === "dashboard" || target === "ratings";
       if (mobileMenu && mobileMenuButton) {{
         mobileMenu.hidden = true;
         mobileMenuButton.setAttribute("aria-expanded", "false");
@@ -1813,8 +2121,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       const mcards = document.getElementById("mobileCards");
       const searchInput = document.getElementById("dashboardSearch");
       const resetBtn = document.getElementById("searchResetBtn");
-      const sortBtns = Array.from(document.querySelectorAll(".sort-btn"));
-      const sortThs = Array.from(document.querySelectorAll("th.sortable"));
+      const sortBtns = Array.from(document.querySelectorAll("#sortGroup .sort-btn"));
+      const sortThs = Array.from(document.querySelectorAll("#dashboardTable th.sortable"));
       const dashTabs = Array.from(document.querySelectorAll("[data-dash-tab]"));
       const tablePanel = document.getElementById("tablePanel");
       const cardsPanel = document.getElementById("cardsPanel");
@@ -1909,17 +2217,19 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         if (!item) return;
         metaEl.textContent = `${{item.code}} · ${{item.track}}`;
         titleEl.textContent = item.name;
-        kpisEl.innerHTML = [
-          ["最新收盘价", item.price],
-          ["最新市值", item.cap],
-          ["距 07/17", item.change],
-          ["距 2 月高点", item.drawdown],
-          ["26年底合理", item.targetCap],
-          ["至年底空间", item.space],
-        ].map(([k, v]) => `<div class="drawer-kpi"><span>${{k}}</span><strong>${{v}}</strong></div>`).join("");
-        bodyEl.innerHTML = item.excerptHtml;
-        openBtn.setAttribute("href", `#${{item.id}}`);
-        openBtn.dataset.target = item.id;
+        kpisEl.innerHTML = (item.kpis || [])
+          .map(([k, v]) => `<div class="drawer-kpi"><span>${{k}}</span><strong>${{v}}</strong></div>`)
+          .join("");
+        bodyEl.innerHTML = item.bodyHtml || "";
+        if (openBtn) {{
+          if (item.reportId) {{
+            openBtn.hidden = false;
+            openBtn.setAttribute("href", `#${{item.reportId}}`);
+            openBtn.dataset.target = item.reportId;
+          }} else {{
+            openBtn.hidden = true;
+          }}
+        }}
         drawer.hidden = false;
         backdrop.hidden = false;
       }}
@@ -1931,6 +2241,110 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
       if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
       backdrop.addEventListener("click", closeDrawer);
       document.addEventListener("keydown", (ev) => {{ if (ev.key === "Escape") closeDrawer(); }});
+    }})();
+
+    // 2027Q1 Full Market Ratings: Filter + Search + Sort
+    (function () {{
+      const tbody = document.getElementById("ratingsBody");
+      const mcards = document.getElementById("ratingsMobileCards");
+      const searchInput = document.getElementById("ratingsSearch");
+      const resetBtn = document.getElementById("ratingsResetBtn");
+      const countEl = document.getElementById("ratingsMatchCount");
+      const tierBtns = Array.from(document.querySelectorAll("#ratingsTierBar [data-tier]"));
+      const catBtns = Array.from(document.querySelectorAll("#ratingsCatBar [data-cat]"));
+      const sortBtns = Array.from(document.querySelectorAll("#ratingsSortGroup [data-rsort]"));
+      const sortThs = Array.from(document.querySelectorAll("#ratingsTable th[data-rsort]"));
+      if (!tbody || !mcards) return;
+
+      let activeTier = "all";
+      let activeCat = "ALL";
+      let sortKey = "index";
+      let sortDir = "asc";
+
+      function matches(el, q) {{
+        if (activeCat !== "ALL" && el.dataset.cat !== activeCat) return false;
+        const sc = parseFloat(el.dataset.score || "0");
+        if (activeTier === "strong" && sc < 7.5) return false;
+        if (activeTier === "focus" && sc < 7.0) return false;
+        if (activeTier === "caution" && sc > 6.0) return false;
+        if (activeTier === "core" && el.dataset.core !== "1") return false;
+        if (q && !(el.dataset.search || "").includes(q)) return false;
+        return true;
+      }}
+
+      function applyFilters() {{
+        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        let shown = 0;
+        Array.from(tbody.children).forEach((el) => {{
+          const ok = matches(el, q);
+          el.style.display = ok ? "" : "none";
+          if (ok) shown += 1;
+        }});
+        Array.from(mcards.children).forEach((el) => {{
+          el.style.display = matches(el, q) ? "" : "none";
+        }});
+        if (countEl) countEl.textContent = String(shown);
+      }}
+
+      function applySort(key, dir) {{
+        sortKey = key;
+        sortDir = dir;
+        const factor = dir === "asc" ? 1 : -1;
+        [tbody, mcards].forEach((container) => {{
+          const items = Array.from(container.children);
+          items.sort((a, b) => (parseFloat(a.dataset[key] || 0) - parseFloat(b.dataset[key] || 0)) * factor);
+          items.forEach((el) => container.appendChild(el));
+        }});
+        sortBtns.forEach((btn) => {{
+          const active = btn.dataset.rsort === key;
+          btn.classList.toggle("active", active);
+          const base = btn.textContent.replace(/[ ↑↓]+$/, "");
+          btn.textContent = active && key !== "index" ? `${{base}} ${{dir === "asc" ? "↑" : "↓"}}` : base;
+        }});
+      }}
+
+      tierBtns.forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          activeTier = btn.dataset.tier;
+          tierBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          applyFilters();
+        }});
+      }});
+      catBtns.forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          activeCat = btn.dataset.cat;
+          catBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          applyFilters();
+        }});
+      }});
+      sortBtns.forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          const key = btn.dataset.rsort;
+          const nextDir = sortKey === key && key !== "index"
+            ? (sortDir === "desc" ? "asc" : "desc")
+            : (btn.dataset.rdir || "desc");
+          applySort(key, nextDir);
+        }});
+      }});
+      sortThs.forEach((th) => {{
+        th.addEventListener("click", () => {{
+          const key = th.dataset.rsort;
+          const nextDir = sortKey === key ? (sortDir === "desc" ? "asc" : "desc") : (key === "pe26" || key === "pe27" ? "asc" : "desc");
+          applySort(key, nextDir);
+        }});
+      }});
+      if (searchInput) searchInput.addEventListener("input", applyFilters);
+      if (resetBtn) {{
+        resetBtn.addEventListener("click", () => {{
+          activeTier = "all";
+          activeCat = "ALL";
+          if (searchInput) searchInput.value = "";
+          tierBtns.forEach((b) => b.classList.toggle("active", b.dataset.tier === "all"));
+          catBtns.forEach((b) => b.classList.toggle("active", b.dataset.cat === "ALL"));
+          applySort("index", "asc");
+          applyFilters();
+        }});
+      }}
     }})();
 
     // Smooth Chapter TOC Scroll + Back to Top
