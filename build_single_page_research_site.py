@@ -1689,8 +1689,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               <td class="track-cell">{html.escape(r['category'])}</td>
               <td class="metric-cell"><span class="num-strong">{fmt_price_1dp(r['price'])}{ccy_tag}</span></td>
               <td class="metric-cell"><span class="num-strong">{fmt_int(r['market_cap_yi'], ' 亿')}</span></td>
-              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_26_yi'])}</span></td>
-              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_27_yi'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_price_1dp(r['profit_26_yi'])}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_price_1dp(r['profit_27_yi'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_int(r['pe_26'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_int(r['pe_27'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_int(r['pe_std_27q1'])}</span></td>
@@ -1721,7 +1721,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
               </div>
               <div class="m-card-track">{html.escape(r['category'])}{(' · ' + html.escape(ticker_disp)) if ticker_disp else ''} · {ratings_quote_day} {fmt_price_1dp(r['price'])}{ccy_tag} / {fmt_int(r['market_cap_yi'], ' 亿')}（较 12.25 {chg_ref_str}）</div>
               <div class="m-card-grid">
-                <div class="m-kpi"><span>26 / 27 利润</span><strong>{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}</strong></div>
+                <div class="m-kpi"><span>26 / 27 利润</span><strong>{fmt_price_1dp(r['profit_26_yi'])} / {fmt_price_1dp(r['profit_27_yi'])}</strong></div>
                 <div class="m-kpi"><span>27Q1 合理</span><strong>{fmt_int(r['target_cap_27q1_yi'], ' 亿')}</strong></div>
                 <div class="m-kpi"><span>至 27Q1 空间</span><strong class="{space_cls}">{space_str}</strong></div>
                 <div class="m-kpi"><span>26 前瞻 PE</span><strong>{fmt_int(r['pe_26'])}</strong></div>
@@ -1748,7 +1748,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 ["较 12.25 涨跌", f"{chg_ref_str}（原 {fmt_price_1dp(r['ref_price'])}）"],
                 ["27Q1 合理市值", fmt_int(r["target_cap_27q1_yi"], " 亿")],
                 ["实时 27Q1 空间", space_str],
-                ["26 / 27 利润(亿)", f"{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}"],
+                ["26 / 27 利润(亿)", f"{fmt_price_1dp(r['profit_26_yi'])} / {fmt_price_1dp(r['profit_27_yi'])}"],
                 ["26 / 27 前瞻PE", f"{fmt_int(r['pe_26'])} / {fmt_int(r['pe_27'])}"],
                 ["27Q1 PE 标准线", f"{fmt_int(r['pe_std_27q1'])}（TTM {r['ttm_range']}）"],
                 ["推荐指数变化", prev_txt],
