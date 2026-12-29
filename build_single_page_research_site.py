@@ -880,13 +880,22 @@ html.dark .stale-warning { color: #ff857a; }
   border-collapse: collapse;
   background: var(--pw-paper);
 }
-#ratingsTable { min-width: 1020px; }
+#ratingsTable {
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#ratingsTableWrap { overflow: visible; }
 #dashboardTable th, #dashboardTable td, #ratingsTable th, #ratingsTable td {
   padding: 11px 10px;
   border-bottom: 1px solid var(--pw-line);
   font-size: 13px;
   line-height: 1.45;
   vertical-align: middle;
+}
+#ratingsTable th, #ratingsTable td {
+  padding: 10px 7px;
+  font-size: 12.5px;
 }
 #dashboardTable tbody tr:last-child td, #ratingsTable tbody tr:last-child td { border-bottom: 0; }
 #dashboardTable tbody tr, #ratingsTable tbody tr { transition: background .1s ease; }
@@ -898,6 +907,25 @@ html.dark .stale-warning { color: #ff857a; }
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
+}
+#ratingsTable thead th {
+  position: sticky;
+  top: 48px;
+  z-index: 4;
+  background: var(--pw-paper-2);
+  box-shadow: inset 0 -1px 0 var(--pw-line-strong), 0 2px 6px rgba(23, 20, 29, 0.05);
+}
+html.dark #ratingsTable thead th {
+  box-shadow: inset 0 -1px 0 var(--pw-line-strong), 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+#ratingsTable thead th:first-child { border-top-left-radius: 7px; }
+#ratingsTable thead th:last-child { border-top-right-radius: 7px; }
+@media (max-width: 1199px) and (min-width: 861px) {
+  #ratingsTableWrap {
+    overflow: auto;
+    max-height: calc(100vh - 96px);
+  }
+  #ratingsTable thead th { top: 0; }
 }
 #dashboardTable th.metric-cell, #dashboardTable td.metric-cell,
 #ratingsTable th.metric-cell, #ratingsTable td.metric-cell {
