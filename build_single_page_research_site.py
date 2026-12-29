@@ -12,12 +12,67 @@ TARGET_HTML = "2026 H2 吴梓豪A股公司追踪 2026.7.html"
 MARKET_DATA = DEST / "market-data.json"
 WEEKLY_OBSERVATIONS = DEST / "weekly-observations.json"
 RATINGS_2027Q1 = DEST / "ratings-2027q1.json"
+RATINGS_MARKET_DATA = DEST / "ratings-market-data.json"
 
 
 def load_ratings_2027q1() -> dict | None:
     if not RATINGS_2027Q1.exists():
         return None
     return json.loads(RATINGS_2027Q1.read_text(encoding="utf-8"))
+
+
+def apply_ratings_market_data(records: list[dict], report_date: str = "2026-12-25") -> tuple[str, str, str]:
+    """Overlay latest closing quotes onto 2027Q1 records and recalculate forward PE & upside space."""
+    for r in records:
+        r["ref_price"] = r["price"]
+        r["ref_market_cap_yi"] = r["market_cap_yi"]
+        r["quote_time"] = f"{report_date} 15:00:00"
+        r["change_from_ref_pct"] = 0.0
+
+    if not RATINGS_MARKET_DATA.exists():
+        day = report_date[5:].replace("-", "/") if len(report_date) >= 10 else "12/25"
+        return report_date, day, f"基准日：{report_date}（待接入实时收盘行情）"
+
+    mdata = json.loads(RATINGS_MARKET_DATA.read_text(encoding="utf-8"))
+    quotes = mdata.get("quotes", {})
+    q_iso = mdata.get("quote_date") or report_date
+    q_day = q_iso[5:].replace("-", "/") if len(q_iso) >= 10 else "最新"
+
+    for r in records:
+        sym = r.get("symbol")
+        q = quotes.get(sym) if sym else None
+        if not q:
+            continue
+        live_price = float(q["price"])
+        live_cap = float(q["market_cap_yi"])
+        ref_price = float(r["ref_price"] or 0)
+        r["price"] = live_price
+        r["market_cap_yi"] = live_cap
+        r["quote_time"] = q.get("quote_time") or r["quote_time"]
+        r["fallback"] = bool(q.get("fallback", False))
+        r["change_from_ref_pct"] = (
+            round((live_price - ref_price) / ref_price * 100, 1) if ref_price > 0 else 0.0
+        )
+
+        # Recalculate 26/27 forward PE using live market cap (matching Excel =E/F, =E/G)
+        p26 = r.get("profit_26_yi")
+        p27 = r.get("profit_27_yi")
+        if isinstance(p26, (int, float)) and p26 > 0 and r.get("pe_26") != "NA":
+            r["pe_26"] = round(live_cap / p26)
+        if isinstance(p27, (int, float)) and p27 > 0 and r.get("pe_27") != "NA":
+            r["pe_27"] = round(live_cap / p27)
+
+        # Recalculate 27Q1 space using live market cap (matching Excel =(M-E)/E)
+        target_cap = r.get("target_cap_27q1_yi")
+        if isinstance(target_cap, (int, float)) and live_cap > 0:
+            r["space_27q1_pct"] = round((target_cap - live_cap) / live_cap * 100, 1)
+
+    updated_at = mdata.get("updated_at") or q_iso
+    live_cnt = mdata.get("live_count", len(quotes))
+    total_cnt = mdata.get("count", len(records))
+    hk_note = "A 股 + 港股均已锁定收盘" if mdata.get("hk_settled") else "A 股已锁定 15:00 收盘，港股将于 16:00 收盘后自动补录"
+    meta = f"收盘行情日：{q_iso}（更新时间 {updated_at} · 实时 {live_cnt}/{total_cnt} 家 · {hk_note}）"
+    return q_iso, q_day, meta
 
 
 def fmt_metric(val: object, suffix: str = "") -> str:
@@ -1533,6 +1588,9 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
     }
 
     # Build 2027Q1 full-market ratings data, table rows, mobile cards & drawer entries
+    ratings_quote_iso, ratings_quote_day, ratings_market_meta = apply_ratings_market_data(
+        ratings_records, ratings_data.get("report_date", "2026-12-25")
+    )
     cat_counts: dict[str, int] = {}
     for rec in ratings_records:
         cat_counts[rec["category"]] = cat_counts.get(rec["category"], 0) + 1
@@ -1558,20 +1616,23 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
         score_val = float(r["score"])
         prev_val = r.get("prev_score")
         delta_val = r.get("score_delta")
-        space_val = r.get("space_27q1_pct", 0)
+        space_val = float(r.get("space_27q1_pct", 0))
         pe26_num = r["pe_26"] if isinstance(r["pe_26"], (int, float)) else 99999
         pe27_num = r["pe_27"] if isinstance(r["pe_27"], (int, float)) else 99999
         p26_num = r["profit_26_yi"] if isinstance(r["profit_26_yi"], (int, float)) else -99999
         p27_num = r["profit_27_yi"] if isinstance(r["profit_27_yi"], (int, float)) else -99999
         score_cls = "score-pill score-high" if score_val >= 7.5 else ("score-pill score-low" if score_val <= 6.0 else "score-pill")
         space_cls = "space-pos" if space_val > 0 else ("space-neg" if space_val < 0 else "num-plain")
-        space_str = f"{space_val:+d}%" if isinstance(space_val, int) else f"{space_val:+.1f}%"
-        search_blob = html.escape(f"{r['name']} {r['category']} {r['note']}".lower())
+        space_str = f"{space_val:+.1f}%"
+        ticker_disp = f"{r['code']}.{r['market']}" if r.get("code") and r.get("market") else ""
+        ccy_tag = " HK$" if r.get("currency") == "HKD" else ""
+        search_blob = html.escape(f"{r['name']} {ticker_disp} {r.get('code', '')} {r['category']} {r['note']}".lower())
         core_id = r.get("core_id") or ""
+        ticker_html = f'<span class="ticker-mono">{html.escape(ticker_disp)}</span>' if ticker_disp else ""
         name_cell = (
-            f'<a class="company-link" href="#{core_id}" data-target="{core_id}">{html.escape(r["name"])}<span class="core-badge">核心池</span></a>'
+            f'<a class="company-link" href="#{core_id}" data-target="{core_id}">{html.escape(r["name"])}<span class="core-badge">核心池</span></a>{ticker_html}'
             if core_id
-            else f'<strong class="company-link">{html.escape(r["name"])}</strong>'
+            else f'<strong class="company-link">{html.escape(r["name"])}</strong>{ticker_html}'
         )
         ratings_rows_list.append(
             f"""
@@ -1582,14 +1643,14 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 data-pe26="{pe26_num:.2f}" data-pe27="{pe27_num:.2f}">
               <td>{name_cell}</td>
               <td class="track-cell">{html.escape(r['category'])}</td>
-              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['price'])}</span></td>
-              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['market_cap_yi'], ' 亿')}</span></td>
+              <td class="metric-cell"><span class="num-strong">{fmt_metric(r['price'])}{ccy_tag}</span></td>
+              <td class="metric-cell"><span class="num-strong">{fmt_metric(round(float(r['market_cap_yi'])), ' 亿')}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_26_yi'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_metric(r['profit_27_yi'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_26'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_27'])}</span></td>
               <td class="metric-cell"><span class="num-plain">{fmt_metric(r['pe_std_27q1'])}</span></td>
-              <td class="metric-cell"><span class="num-strong">{fmt_metric(r['target_cap_27q1_yi'], ' 亿')}</span></td>
+              <td class="metric-cell"><span class="num-plain">{fmt_metric(r['target_cap_27q1_yi'], ' 亿')}</span></td>
               <td class="metric-cell"><span class="{space_cls}">{space_str}</span></td>
               <td class="metric-cell"><span class="{score_cls}">{score_val:.1f}</span>{fmt_score_delta(score_val, prev_val)}</td>
               <td class="metric-cell"><button class="excerpt-trigger" type="button" data-drawer-id="{rid}">点评</button></td>
@@ -1601,6 +1662,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             if core_id
             else f'<strong>{html.escape(r["name"])}</strong>'
         )
+        chg_ref = float(r.get("change_from_ref_pct") or 0)
+        chg_ref_str = f"{chg_ref:+.1f}%"
         ratings_mobile_list.append(
             f"""
             <div class="m-card" data-index="{idx}" data-cat="{html.escape(r['category'])}" data-core="{1 if core_id else 0}"
@@ -1612,7 +1675,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 {m_title}
                 <small><span class="{score_cls}">{score_val:.1f}</span>{fmt_score_delta(score_val, prev_val)}</small>
               </div>
-              <div class="m-card-track">{html.escape(r['category'])} · 12.25 股价 {fmt_metric(r['price'])} / 市值 {fmt_metric(r['market_cap_yi'], ' 亿')}</div>
+              <div class="m-card-track">{html.escape(r['category'])}{(' · ' + html.escape(ticker_disp)) if ticker_disp else ''} · {ratings_quote_day} {fmt_metric(r['price'])}{ccy_tag} / {fmt_metric(round(float(r['market_cap_yi'])), ' 亿')}（较 12.25 {chg_ref_str}）</div>
               <div class="m-card-grid">
                 <div class="m-kpi"><span>26 / 27 利润</span><strong>{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}</strong></div>
                 <div class="m-kpi"><span>27Q1 合理</span><strong>{fmt_metric(r['target_cap_27q1_yi'], ' 亿')}</strong></div>
@@ -1622,7 +1685,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 <div class="m-kpi"><span>27Q1 PE 线</span><strong>{fmt_metric(r['pe_std_27q1'])}</strong></div>
               </div>
               <details>
-                <summary>查看 12.25 完整评估说明</summary>
+                <summary>查看 2027Q1 完整评估说明</summary>
                 <div class="excerpt-line" style="margin-top:6px;">{html.escape(r['note'])}</div>
               </details>
             </div>
@@ -1633,17 +1696,17 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             "kind": "rating",
             "id": rid,
             "name": r["name"],
-            "code": f"2027Q1 评估 · {r['category']}",
-            "track": f"基准日 {ratings_data.get('report_date', '2026-12-25')}",
+            "code": f"{ticker_disp} · {r['category']}" if ticker_disp else f"2027Q1 评估 · {r['category']}",
+            "track": f"行情时间 {r.get('quote_time', ratings_quote_iso)}",
             "kpis": [
-                ["12.25 股价", f"{fmt_metric(r['price'])}"],
-                ["12.25 市值", fmt_metric(r["market_cap_yi"], " 亿")],
+                [f"{ratings_quote_day} 收盘价", f"{fmt_metric(r['price'])}{ccy_tag}"],
+                [f"{ratings_quote_day} 市值", fmt_metric(round(float(r["market_cap_yi"])), " 亿")],
+                ["较 12.25 涨跌", f"{chg_ref_str}（原 {fmt_metric(r['ref_price'])}）"],
                 ["27Q1 合理市值", fmt_metric(r["target_cap_27q1_yi"], " 亿")],
-                ["表内 27Q1 空间", space_str],
+                ["实时 27Q1 空间", space_str],
                 ["26 / 27 利润(亿)", f"{fmt_metric(r['profit_26_yi'])} / {fmt_metric(r['profit_27_yi'])}"],
                 ["26 / 27 前瞻PE", f"{fmt_metric(r['pe_26'])} / {fmt_metric(r['pe_27'])}"],
-                ["TTM PE / 区间", f"{fmt_metric(r['ttm_pe'])}（{r['ttm_range']}）"],
-                ["27Q1 PE 标准线", fmt_metric(r["pe_std_27q1"])],
+                ["27Q1 PE 标准线", f"{fmt_metric(r['pe_std_27q1'])}（TTM {r['ttm_range']}）"],
                 ["推荐指数变化", prev_txt],
             ],
             "bodyHtml": (
@@ -1912,16 +1975,17 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
         <section class="view" id="ratings">
           <div class="dash-head">
-            <p class="eyebrow">2027 Q1 Full Market Ratings · {html.escape(ratings_data.get('report_date', '2026-12-25'))}</p>
+            <p class="eyebrow">2027 Q1 Full Market Ratings · 评估版 {html.escape(ratings_data.get('report_date', '2026-12-25'))}</p>
             <h1>2027Q1 全市场评分表</h1>
-            <p class="lead">完整收录吴梓豪《2027 Q1 投资建议 - A+H股》（2026-12-25 版）全部 {ratings_count} 家标的，支持按赛道、推荐分段、点评关键词检索与多列排序。</p>
+            <p class="lead">完整收录吴梓豪《2027 Q1 投资建议 - A+H股》全部 {ratings_count} 家标的；工作日 15:35 自动同步收盘价与总市值，并实时重算 26/27 前瞻 PE 与 27Q1 空间。</p>
+            <div class="dash-meta-line">{html.escape(ratings_market_meta)}</div>
           </div>
 
           <div class="summary-grid">
             <div class="summary-tile">
               <span>覆盖标的</span>
               <strong>{ratings_count} 家 A+H 股</strong>
-              <small>覆盖 {len(cat_counts)} 个细分赛道</small>
+              <small>82 只 A 股 + 7 只港股 · {len(cat_counts)} 个赛道</small>
             </div>
             <div class="summary-tile">
               <span>强推标的（≥ 7.5）</span>
@@ -1931,7 +1995,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
             <div class="summary-tile">
               <span>27Q1 正空间标的</span>
               <strong>{pos_space_count} 家</strong>
-              <small>按 2026-12-25 基准市值测算</small>
+              <small>按 {html.escape(ratings_quote_iso)} 收盘市值实时测算</small>
             </div>
             <div class="summary-tile">
               <span>全表平均推荐指数</span>
@@ -1943,7 +2007,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
           <div class="search-row">
             <div class="search-input-wrap">
               <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input class="dashboard-search" id="ratingsSearch" type="search" placeholder="搜索股票名、赛道或点评关键词（如 Rubin、CPO、解禁、避开、存储）...">
+              <input class="dashboard-search" id="ratingsSearch" type="search" placeholder="搜索股票名、代码、赛道或点评关键词（如 688981、Rubin、CPO、解禁、存储）...">
             </div>
             <button class="btn-ink search-reset" id="ratingsResetBtn" type="button">重置</button>
           </div>
@@ -1982,8 +2046,8 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
                 <tr>
                   <th>股票名</th>
                   <th>概念类型</th>
-                  <th class="metric-cell">12.25 股价</th>
-                  <th class="metric-cell sortable" data-rsort="cap">12.25 市值</th>
+                  <th class="metric-cell">{ratings_quote_day} 收盘价</th>
+                  <th class="metric-cell sortable" data-rsort="cap">{ratings_quote_day} 市值</th>
                   <th class="metric-cell sortable" data-rsort="p26">26 利润</th>
                   <th class="metric-cell sortable" data-rsort="p27">27 利润</th>
                   <th class="metric-cell sortable" data-rsort="pe26">26 PE</th>
@@ -2001,7 +2065,7 @@ def render(companies: list[dict], dashboard_companies: list[dict]) -> str:
 
           <div class="mobile-cards" id="ratingsMobileCards">{ratings_mobile_html}</div>
 
-          <p class="note">数据来源：2026-12-25《2027 Q1 投资建议 - A+H股》评估表；表中股价、市值与空间为 12-25 报告基准日口径（核心 11 家实时动态行情请看「核心公司池」）；利润与市值单位为亿元，PE 线为 2027Q1 PE 标准线；不构成投资建议。</p>
+          <p class="note">数据来源：2026-12-25《2027 Q1 投资建议 - A+H股》评估表；股价、市值、前瞻 PE 与 27Q1 空间于每个交易日 15:35 收盘后与核心池同步自动更新（7 只港股标的带 HK$ 标记，并在 16:00 港股收盘后自动补录终盘价；中芯国际、华虹沿用原表 A+H 合并市值口径按最新收盘价同比例折算）；利润与市值单位为亿元，不构成投资建议。</p>
         </section>
 
         {company_views}

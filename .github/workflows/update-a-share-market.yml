@@ -94,6 +94,12 @@ jobs:
           if age_days < 0 or age_days > 10:
               print(f"行情日期异常: quote_date={quote_date}, today={today}"); sys.exit(1)
           print(f"校验通过：{len(quotes)} 家公司收盘价，quote_date={quote_date}。")
+          if os.path.exists("ratings-2027q1.json"):
+              rd = json.load(open("ratings-market-data.json", encoding="utf-8"))
+              rcount = len(json.load(open("ratings-2027q1.json", encoding="utf-8")).get("records", []))
+              if rd.get("count") != rcount or rd.get("live_count", 0) < rcount - 5:
+                  print(f"2027Q1 全市场行情数量异常: {rd.get('live_count')}/{rd.get('count')} vs {rcount}"); sys.exit(1)
+              print(f"2027Q1 全市场校验通过：{rd['live_count']}/{rd['count']} 家，quote_date={rd.get('quote_date')}，hk_settled={rd.get('hk_settled')}。")
           PY
 
       - name: Commit and push
@@ -102,7 +108,7 @@ jobs:
           rm -f SKIP_REASON.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "market-data.json" "weekly-observations.json" "行情更新日志.txt" "2026 H2 吴梓豪A股公司追踪 2026.7.html" "index.html"
+          git add "market-data.json" "ratings-market-data.json" "weekly-observations.json" "行情更新日志.txt" "2026 H2 吴梓豪A股公司追踪 2026.7.html" "index.html"
           if git diff --cached --quiet; then
             echo "No market data changes to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"

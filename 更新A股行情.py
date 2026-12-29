@@ -38,6 +38,8 @@ PROJECT_DIR = Path(os.environ.get("TRACKER_PROJECT_DIR", Path(__file__).resolve(
 BUILD_SCRIPT = PROJECT_DIR / "build_single_page_research_site.py"
 LOG_FILE = PROJECT_DIR / "行情更新日志.txt"
 MARKET_DATA = PROJECT_DIR / "market-data.json"
+RATINGS_FILE = PROJECT_DIR / "ratings-2027q1.json"
+RATINGS_MARKET_DATA = PROJECT_DIR / "ratings-market-data.json"
 SKIP_REASON = PROJECT_DIR / "SKIP_REASON.txt"
 
 COMPANIES = [
@@ -54,8 +56,180 @@ COMPANIES = [
     {"code": "688372", "market": "SH", "name": "伟测科技", "start_market_cap_yi": 204.0},
 ]
 
-TENCENT_PREFIX = {"SZ": "sz", "SH": "sh"}
+TENCENT_PREFIX = {"SZ": "sz", "SH": "sh", "BJ": "bj", "HK": "hk"}
 EASTMONEY_PREFIX = {"SZ": "0.", "SH": "1."}
+HK_CLOSE_HMS = "16:00:00"
+
+
+def parse_tencent_quote_time(raw: str) -> str:
+    raw = (raw or "").strip()
+    if not raw:
+        return ""
+    if re.fullmatch(r"\d{14}", raw):
+        return datetime.strptime(raw, "%Y%m%d%H%M%S").strftime("%Y-%m-%d %H:%M:%S")
+    if re.fullmatch(r"\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}", raw):
+        return raw.replace("/", "-")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", raw):
+        return raw
+    return raw
+
+
+def load_ratings_records() -> list[dict]:
+    if not RATINGS_FILE.exists():
+        return []
+    data = json.loads(RATINGS_FILE.read_text(encoding="utf-8"))
+    return [r for r in data.get("records", []) if r.get("symbol")]
+
+
+def fetch_ratings_quotes(
+    records: list[dict],
+    target_date: str,
+    s: requests.Session,
+    core_quotes: dict[str, dict] | None = None,
+) -> dict:
+    prev_quotes: dict[str, dict] = {}
+    if RATINGS_MARKET_DATA.exists():
+        try:
+            prev_quotes = json.loads(RATINGS_MARKET_DATA.read_text(encoding="utf-8")).get("quotes", {})
+        except Exception:
+            prev_quotes = {}
+
+    raw_batch: dict[str, list[str]] = {}
+    symbols = [r["symbol"] for r in records]
+    for idx in range(0, len(symbols), 40):
+        chunk = symbols[idx : idx + 40]
+
+        def _fetch(chunk=chunk):
+            resp = s.get(
+                "https://qt.gtimg.cn/q=" + ",".join(chunk),
+                timeout=20,
+                headers={"User-Agent": _ua(), "Referer": "https://gu.qq.com/"},
+            )
+            resp.raise_for_status()
+            return resp.content.decode("gbk", errors="ignore")
+
+        text = retry(_fetch)
+        for line in text.strip().splitlines():
+            m = re.match(r'v_([a-z0-9_]+)="(.*)";?', line.strip())
+            if not m or not m.group(2):
+                continue
+            raw_batch[m.group(1)] = m.group(2).split("~")
+
+    quotes_out: dict[str, dict] = {}
+    warnings: list[str] = []
+    live_count = 0
+    hk_all_settled = True
+
+    for rec in records:
+        sym = rec["symbol"]
+        code = rec["code"]
+        market = rec["market"]
+        cap_mode = rec.get("cap_mode", "direct")
+        fields = raw_batch.get(sym)
+
+        price = 0.0
+        raw_cap = 0.0
+        quote_time = ""
+        if fields and len(fields) >= 46:
+            try:
+                price = float(fields[3]) if fields[3] else 0.0
+                raw_cap = float(fields[45]) if fields[45] else 0.0
+                quote_time = parse_tencent_quote_time(fields[30])
+            except Exception:
+                price = 0.0
+
+        # Align the 11 core stocks with core_quotes if both available
+        if core_quotes and market in ("SH", "SZ") and code in core_quotes:
+            cq = core_quotes[code]
+            price = float(cq["price"])
+            raw_cap = float(cq["market_cap_yi"])
+            quote_time = cq["quote_time"]
+
+        if price > 0 and raw_cap > 0:
+            live_count += 1
+            if cap_mode == "ah_scaled" and float(rec.get("price") or 0) > 0:
+                cap_yi = round(float(rec["market_cap_yi"]) * (price / float(rec["price"])), 2)
+            else:
+                cap_yi = round(raw_cap, 2)
+            quotes_out[sym] = {
+                "symbol": sym,
+                "code": code,
+                "market": market,
+                "name": rec["name"],
+                "price": round(price, 3 if price < 10 else 2),
+                "market_cap_yi": cap_yi,
+                "raw_market_cap_yi": round(raw_cap, 2),
+                "cap_mode": cap_mode,
+                "currency": rec.get("currency", "HKD" if market == "HK" else "CNY"),
+                "quote_time": quote_time,
+                "fallback": False,
+            }
+            if market == "HK" and quote_time:
+                q_date, q_hms = quote_time[:10], quote_time[11:19]
+                if q_date >= target_date and q_hms < HK_CLOSE_HMS:
+                    hk_all_settled = False
+        else:
+            prev = prev_quotes.get(sym)
+            if prev and float(prev.get("price") or 0) > 0:
+                entry = dict(prev)
+                entry["fallback"] = True
+                quotes_out[sym] = entry
+                warnings.append(f"{rec['name']}({sym}): 沿用上次行情")
+            else:
+                quotes_out[sym] = {
+                    "symbol": sym,
+                    "code": code,
+                    "market": market,
+                    "name": rec["name"],
+                    "price": rec["price"],
+                    "market_cap_yi": rec["market_cap_yi"],
+                    "raw_market_cap_yi": rec["market_cap_yi"],
+                    "cap_mode": cap_mode,
+                    "currency": rec.get("currency", "HKD" if market == "HK" else "CNY"),
+                    "quote_time": "2026-12-25 15:00:00",
+                    "fallback": True,
+                }
+                warnings.append(f"{rec['name']}({sym}): 沿用 12.25 基准价")
+
+    if live_count < max(1, len(records) - 5):
+        raise SystemExit(f"2027Q1 全市场行情抓取异常：仅获取 {live_count}/{len(records)} 家，终止更新")
+
+    return {
+        "updated_at": now_shanghai().strftime("%Y-%m-%d %H:%M:%S"),
+        "quote_date": target_date,
+        "primary_source": "Tencent qt.gtimg.cn (batch)",
+        "count": len(quotes_out),
+        "live_count": live_count,
+        "hk_settled": hk_all_settled,
+        "warnings": warnings,
+        "quotes": quotes_out,
+    }
+
+
+def saved_ratings_settled_for(target_date: str, now: datetime | None = None) -> bool:
+    records = load_ratings_records()
+    if not records:
+        return True
+    if not RATINGS_MARKET_DATA.exists():
+        return False
+    try:
+        data = json.loads(RATINGS_MARKET_DATA.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    if data.get("quote_date") != target_date:
+        return False
+    quotes = data.get("quotes", {})
+    if len(quotes) != len(records):
+        return False
+    # 15:35 跑完时港股尚未 16:00 收盘；若当前已是当日 16:05 之后且港股未锁收盘，允许补刷一次港股收盘价
+    now = now or now_shanghai()
+    if (
+        not data.get("hk_settled", True)
+        and now.strftime("%Y-%m-%d") == target_date
+        and now.strftime("%H:%M:%S") >= "16:05:00"
+    ):
+        return False
+    return True
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -261,7 +435,11 @@ def main() -> None:
         print(reason)
         return
 
-    if os.environ.get("FORCE_UPDATE") != "1" and saved_quotes_settled_for(target_quote_date):
+    if (
+        os.environ.get("FORCE_UPDATE") != "1"
+        and saved_quotes_settled_for(target_quote_date)
+        and saved_ratings_settled_for(target_quote_date)
+    ):
         SKIP_REASON.write_text(f"最新交易日行情已更新（{target_quote_date}），跳过。", encoding="utf-8")
         print(f"最新交易日行情已更新（{target_quote_date}），跳过。")
         return
@@ -330,6 +508,12 @@ def main() -> None:
     }
     MARKET_DATA.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    ratings_records = load_ratings_records()
+    ratings_output = None
+    if ratings_records:
+        ratings_output = fetch_ratings_quotes(ratings_records, target_quote_date, s, core_quotes=quotes)
+        RATINGS_MARKET_DATA.write_text(json.dumps(ratings_output, ensure_ascii=False, indent=2), encoding="utf-8")
+
     subprocess.run([sys.executable, str(BUILD_SCRIPT)], check=True)
 
     lines = [
@@ -351,6 +535,16 @@ def main() -> None:
             f"- {quote['name']} {quote['code']}：价格 {quote['price']}，"
             f"总市值 {quote['market_cap_yi']:.2f} 亿，行情时间 {quote['quote_time']}，{high_text}"
         )
+    if ratings_output:
+        hk_label = "已含港股收盘" if ratings_output.get("hk_settled") else "港股为盘中快照，16:05 后自动补录收盘"
+        lines.extend(
+            [
+                "",
+                f"2027Q1 全市场行情：{ratings_output['live_count']}/{ratings_output['count']} 家实时更新（{ratings_output['quote_date']}，{hk_label}）",
+            ]
+        )
+        if ratings_output.get("warnings"):
+            lines.append("全市场提示：" + "；".join(ratings_output["warnings"]))
     lines.extend(["", "校验说明：", output["validation"]])
     LOG_FILE.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
