@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-30 15:06:00",
+  "updated_at": "2026-12-30 23:30:53",
   "quote_date": "2026-12-30",
   "primary_source": "Tencent qt.gtimg.cn (batch)",
   "count": 89,
   "live_count": 89,
-  "hk_settled": false,
+  "hk_settled": true,
   "warnings": [],
   "quotes": {
     "sh688521": {
@@ -17,7 +17,7 @@
       "raw_market_cap_yi": 412.85,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:56",
       "fallback": false
     },
     "sz301269": {
@@ -30,7 +30,7 @@
       "raw_market_cap_yi": 486.95,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:30",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sh688981": {
@@ -43,7 +43,7 @@
       "raw_market_cap_yi": 9313.45,
       "cap_mode": "ah_scaled",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:15:00",
       "fallback": false
     },
     "sh688347": {
@@ -56,7 +56,7 @@
       "raw_market_cap_yi": 3189.94,
       "cap_mode": "ah_scaled",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:46",
+      "quote_time": "2026-12-30 16:14:46",
       "fallback": false
     },
     "sh688469": {
@@ -69,7 +69,7 @@
       "raw_market_cap_yi": 538.17,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:51",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sh688825": {
@@ -82,7 +82,7 @@
       "raw_market_cap_yi": 24404.33,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:57",
+      "quote_time": "2026-12-30 16:14:39",
       "fallback": false
     },
     "sz000725": {
@@ -95,7 +95,7 @@
       "raw_market_cap_yi": 1494.69,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sh688234": {
@@ -108,7 +108,7 @@
       "raw_market_cap_yi": 334.58,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:51",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sz002371": {
@@ -121,7 +121,7 @@
       "raw_market_cap_yi": 3696.17,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sh688012": {
@@ -134,7 +134,7 @@
       "raw_market_cap_yi": 2346.14,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:42",
+      "quote_time": "2026-12-30 16:15:00",
       "fallback": false
     },
     "sh688072": {
@@ -147,7 +147,7 @@
       "raw_market_cap_yi": 1469.51,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:47",
+      "quote_time": "2026-12-30 16:14:47",
       "fallback": false
     },
     "sh688361": {
@@ -160,7 +160,7 @@
       "raw_market_cap_yi": 1045.52,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:49",
+      "quote_time": "2026-12-30 16:14:49",
       "fallback": false
     },
     "sh688120": {
@@ -173,7 +173,7 @@
       "raw_market_cap_yi": 1033.98,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:55",
+      "quote_time": "2026-12-30 16:14:55",
       "fallback": false
     },
     "sh688082": {
@@ -186,7 +186,7 @@
       "raw_market_cap_yi": 1053.08,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:48",
+      "quote_time": "2026-12-30 16:14:48",
       "fallback": false
     },
     "sh688785": {
@@ -199,7 +199,7 @@
       "raw_market_cap_yi": 157.74,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:43",
+      "quote_time": "2026-12-30 16:15:00",
       "fallback": false
     },
     "sh688372": {
@@ -212,7 +212,7 @@
       "raw_market_cap_yi": 139.83,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:39",
+      "quote_time": "2026-12-30 16:14:55",
       "fallback": false
     },
     "sh688820": {
@@ -225,7 +225,7 @@
       "raw_market_cap_yi": 2206.43,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:42",
+      "quote_time": "2026-12-30 16:14:42",
       "fallback": false
     },
     "sh688627": {
@@ -238,7 +238,7 @@
       "raw_market_cap_yi": 175.26,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:53",
+      "quote_time": "2026-12-30 16:14:53",
       "fallback": false
     },
     "sh688808": {
@@ -251,7 +251,7 @@
       "raw_market_cap_yi": 899.54,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:41",
+      "quote_time": "2026-12-30 16:14:38",
       "fallback": false
     },
     "sz300604": {
@@ -264,7 +264,7 @@
       "raw_market_cap_yi": 1186.38,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sz300757": {
@@ -277,7 +277,7 @@
       "raw_market_cap_yi": 342.79,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sh688809": {
@@ -290,7 +290,7 @@
       "raw_market_cap_yi": 431.84,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:41",
+      "quote_time": "2026-12-30 16:14:41",
       "fallback": false
     },
     "sz002975": {
@@ -303,7 +303,7 @@
       "raw_market_cap_yi": 127.77,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:54",
+      "quote_time": "2026-12-30 16:14:54",
       "fallback": false
     },
     "sh688019": {
@@ -316,7 +316,7 @@
       "raw_market_cap_yi": 498.96,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:48",
+      "quote_time": "2026-12-30 16:15:00",
       "fallback": false
     },
     "sz300666": {
@@ -329,7 +329,7 @@
       "raw_market_cap_yi": 587.82,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sh688300": {
@@ -342,7 +342,7 @@
       "raw_market_cap_yi": 198.93,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:33",
+      "quote_time": "2026-12-30 16:14:33",
       "fallback": false
     },
     "sz002409": {
@@ -355,7 +355,7 @@
       "raw_market_cap_yi": 346.9,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sz300054": {
@@ -368,7 +368,7 @@
       "raw_market_cap_yi": 545.05,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:27",
+      "quote_time": "2026-12-30 16:14:27",
       "fallback": false
     },
     "sh688146": {
@@ -381,7 +381,7 @@
       "raw_market_cap_yi": 613.16,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:53",
+      "quote_time": "2026-12-30 16:14:53",
       "fallback": false
     },
     "sz301611": {
@@ -394,7 +394,7 @@
       "raw_market_cap_yi": 249.83,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:15",
       "fallback": false
     },
     "sh688535": {
@@ -407,7 +407,7 @@
       "raw_market_cap_yi": 114.36,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:59",
       "fallback": false
     },
     "sh688256": {
@@ -420,7 +420,7 @@
       "raw_market_cap_yi": 5280.68,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:52",
+      "quote_time": "2026-12-30 16:14:43",
       "fallback": false
     },
     "hk09903": {
@@ -428,12 +428,12 @@
       "code": "09903",
       "market": "HK",
       "name": "天数智芯",
-      "price": 37.8,
-      "market_cap_yi": 305.24,
-      "raw_market_cap_yi": 305.24,
+      "price": 37.9,
+      "market_cap_yi": 306.05,
+      "raw_market_cap_yi": 306.05,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:50",
+      "quote_time": "2026-12-30 16:08:53",
       "fallback": false
     },
     "sh688795": {
@@ -446,7 +446,7 @@
       "raw_market_cap_yi": 1544.89,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:35",
       "fallback": false
     },
     "sh688008": {
@@ -459,7 +459,7 @@
       "raw_market_cap_yi": 1652.12,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:54",
+      "quote_time": "2026-12-30 16:14:59",
       "fallback": false
     },
     "sz000063": {
@@ -472,7 +472,7 @@
       "raw_market_cap_yi": 1331.5,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sh688802": {
@@ -485,7 +485,7 @@
       "raw_market_cap_yi": 1480.89,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:56",
       "fallback": false
     },
     "sz000938": {
@@ -498,7 +498,7 @@
       "raw_market_cap_yi": 725.32,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:04:27",
+      "quote_time": "2026-12-30 16:14:27",
       "fallback": false
     },
     "sh603893": {
@@ -511,7 +511,7 @@
       "raw_market_cap_yi": 897.81,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:04:19",
+      "quote_time": "2026-12-30 16:14:53",
       "fallback": false
     },
     "sh688041": {
@@ -524,7 +524,7 @@
       "raw_market_cap_yi": 4428.04,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:56",
       "fallback": false
     },
     "sz301666": {
@@ -537,7 +537,7 @@
       "raw_market_cap_yi": 1030.26,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:27",
+      "quote_time": "2026-12-30 16:14:27",
       "fallback": false
     },
     "hk09660": {
@@ -550,7 +550,7 @@
       "raw_market_cap_yi": 554.78,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:45",
+      "quote_time": "2026-12-30 16:08:53",
       "fallback": false
     },
     "sh603986": {
@@ -563,7 +563,7 @@
       "raw_market_cap_yi": 1358.81,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:58",
+      "quote_time": "2026-12-30 16:14:58",
       "fallback": false
     },
     "sh688702": {
@@ -576,7 +576,7 @@
       "raw_market_cap_yi": 910.61,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:50",
+      "quote_time": "2026-12-30 16:14:50",
       "fallback": false
     },
     "sz002415": {
@@ -589,7 +589,7 @@
       "raw_market_cap_yi": 3413.91,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:36",
+      "quote_time": "2026-12-30 16:14:36",
       "fallback": false
     },
     "sz301536": {
@@ -602,7 +602,7 @@
       "raw_market_cap_yi": 317.04,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:15",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sh688536": {
@@ -615,7 +615,7 @@
       "raw_market_cap_yi": 275.87,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:02",
+      "quote_time": "2026-12-30 16:14:59",
       "fallback": false
     },
     "sz300661": {
@@ -628,7 +628,7 @@
       "raw_market_cap_yi": 461.01,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:30",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sz300308": {
@@ -641,7 +641,7 @@
       "raw_market_cap_yi": 4316.83,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sz300502": {
@@ -654,7 +654,7 @@
       "raw_market_cap_yi": 2167.56,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:15",
       "fallback": false
     },
     "sz300394": {
@@ -667,7 +667,7 @@
       "raw_market_cap_yi": 1396.91,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:57",
+      "quote_time": "2026-12-30 16:14:57",
       "fallback": false
     },
     "sh688629": {
@@ -680,7 +680,7 @@
       "raw_market_cap_yi": 543.22,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:57",
+      "quote_time": "2026-12-30 16:14:57",
       "fallback": false
     },
     "sz000988": {
@@ -693,7 +693,7 @@
       "raw_market_cap_yi": 588.12,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:48",
+      "quote_time": "2026-12-30 16:14:48",
       "fallback": false
     },
     "sz002281": {
@@ -706,7 +706,7 @@
       "raw_market_cap_yi": 738.32,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sz002384": {
@@ -719,7 +719,7 @@
       "raw_market_cap_yi": 1261.08,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:03:51",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sh688498": {
@@ -732,7 +732,7 @@
       "raw_market_cap_yi": 862.27,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:51",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sh688048": {
@@ -745,7 +745,7 @@
       "raw_market_cap_yi": 194.56,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:37",
+      "quote_time": "2026-12-30 16:14:37",
       "fallback": false
     },
     "sh688313": {
@@ -758,7 +758,7 @@
       "raw_market_cap_yi": 347.58,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:37",
+      "quote_time": "2026-12-30 16:14:37",
       "fallback": false
     },
     "sz300620": {
@@ -771,7 +771,7 @@
       "raw_market_cap_yi": 418.88,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sz300102": {
@@ -784,7 +784,7 @@
       "raw_market_cap_yi": 116.15,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:24",
       "fallback": false
     },
     "sh688815": {
@@ -797,7 +797,7 @@
       "raw_market_cap_yi": 373.64,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:56",
+      "quote_time": "2026-12-30 16:14:50",
       "fallback": false
     },
     "sh601869": {
@@ -810,7 +810,7 @@
       "raw_market_cap_yi": 1829.5,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:04:31",
+      "quote_time": "2026-12-30 16:14:36",
       "fallback": false
     },
     "sz300548": {
@@ -823,7 +823,7 @@
       "raw_market_cap_yi": 291.66,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:36",
+      "quote_time": "2026-12-30 16:14:36",
       "fallback": false
     },
     "sh600487": {
@@ -836,7 +836,7 @@
       "raw_market_cap_yi": 855.56,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:58",
+      "quote_time": "2026-12-30 16:14:56",
       "fallback": false
     },
     "sh600522": {
@@ -849,7 +849,7 @@
       "raw_market_cap_yi": 702.39,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:50",
+      "quote_time": "2026-12-30 16:14:36",
       "fallback": false
     },
     "sz002428": {
@@ -862,7 +862,7 @@
       "raw_market_cap_yi": 390.63,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:27",
       "fallback": false
     },
     "bj920045": {
@@ -875,7 +875,7 @@
       "raw_market_cap_yi": 245.5,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:32",
+      "quote_time": "2026-12-30 15:34:08",
       "fallback": false
     },
     "sz300408": {
@@ -888,7 +888,7 @@
       "raw_market_cap_yi": 1190.64,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:00",
+      "quote_time": "2026-12-30 16:14:24",
       "fallback": false
     },
     "sz000636": {
@@ -901,7 +901,7 @@
       "raw_market_cap_yi": 299.38,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "sz300476": {
@@ -914,7 +914,7 @@
       "raw_market_cap_yi": 1039.49,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:42",
       "fallback": false
     },
     "sz002436": {
@@ -927,7 +927,7 @@
       "raw_market_cap_yi": 447.18,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:48",
+      "quote_time": "2026-12-30 16:14:48",
       "fallback": false
     },
     "sz002916": {
@@ -940,7 +940,7 @@
       "raw_market_cap_yi": 1196.41,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:30",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sz002463": {
@@ -953,7 +953,7 @@
       "raw_market_cap_yi": 1309.03,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:03:51",
+      "quote_time": "2026-12-30 16:14:51",
       "fallback": false
     },
     "sh600183": {
@@ -966,7 +966,7 @@
       "raw_market_cap_yi": 1351.25,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:14",
+      "quote_time": "2026-12-30 16:14:56",
       "fallback": false
     },
     "hk01888": {
@@ -974,12 +974,12 @@
       "code": "01888",
       "market": "HK",
       "name": "建滔积层板",
-      "price": 20.66,
-      "market_cap_yi": 651.09,
-      "raw_market_cap_yi": 651.09,
+      "price": 20.72,
+      "market_cap_yi": 652.98,
+      "raw_market_cap_yi": 652.98,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:49",
+      "quote_time": "2026-12-30 16:08:49",
       "fallback": false
     },
     "sz301377": {
@@ -992,7 +992,7 @@
       "raw_market_cap_yi": 624.73,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:30",
+      "quote_time": "2026-12-30 16:14:30",
       "fallback": false
     },
     "sh603256": {
@@ -1005,7 +1005,7 @@
       "raw_market_cap_yi": 567.99,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:38",
       "fallback": false
     },
     "sh600176": {
@@ -1018,7 +1018,7 @@
       "raw_market_cap_yi": 1022.0,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:58",
+      "quote_time": "2026-12-30 16:14:58",
       "fallback": false
     },
     "sh601138": {
@@ -1031,7 +1031,7 @@
       "raw_market_cap_yi": 6983.14,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:35",
+      "quote_time": "2026-12-30 16:14:47",
       "fallback": false
     },
     "sz000977": {
@@ -1044,7 +1044,7 @@
       "raw_market_cap_yi": 657.0,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:36",
+      "quote_time": "2026-12-30 16:15:00",
       "fallback": false
     },
     "sz300684": {
@@ -1057,7 +1057,7 @@
       "raw_market_cap_yi": 136.46,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:42",
+      "quote_time": "2026-12-30 16:14:42",
       "fallback": false
     },
     "sh600172": {
@@ -1070,7 +1070,7 @@
       "raw_market_cap_yi": 109.46,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:59",
+      "quote_time": "2026-12-30 16:14:34",
       "fallback": false
     },
     "sz301165": {
@@ -1083,7 +1083,7 @@
       "raw_market_cap_yi": 917.64,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:30",
+      "quote_time": "2026-12-30 16:14:45",
       "fallback": false
     },
     "hk00700": {
@@ -1091,12 +1091,12 @@
       "code": "00700",
       "market": "HK",
       "name": "腾讯",
-      "price": 353.6,
-      "market_cap_yi": 32144.21,
-      "raw_market_cap_yi": 32144.21,
+      "price": 352.8,
+      "market_cap_yi": 32071.49,
+      "raw_market_cap_yi": 32071.49,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:55",
+      "quote_time": "2026-12-30 16:08:53",
       "fallback": false
     },
     "hk09988": {
@@ -1104,12 +1104,12 @@
       "code": "09988",
       "market": "HK",
       "name": "阿里巴巴",
-      "price": 81.7,
-      "market_cap_yi": 16271.5,
-      "raw_market_cap_yi": 16271.5,
+      "price": 81.6,
+      "market_cap_yi": 16251.59,
+      "raw_market_cap_yi": 16251.59,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:54",
+      "quote_time": "2026-12-30 16:08:53",
       "fallback": false
     },
     "hk02513": {
@@ -1117,12 +1117,12 @@
       "code": "02513",
       "market": "HK",
       "name": "智谱",
-      "price": 349.4,
-      "market_cap_yi": 1703.63,
-      "raw_market_cap_yi": 1703.63,
+      "price": 349.0,
+      "market_cap_yi": 1701.68,
+      "raw_market_cap_yi": 1701.68,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:51",
+      "quote_time": "2026-12-30 16:08:53",
       "fallback": false
     },
     "hk01810": {
@@ -1130,12 +1130,12 @@
       "code": "01810",
       "market": "HK",
       "name": "小米",
-      "price": 24.16,
-      "market_cap_yi": 6219.23,
-      "raw_market_cap_yi": 6219.23,
+      "price": 24.12,
+      "market_cap_yi": 6208.94,
+      "raw_market_cap_yi": 6208.94,
       "cap_mode": "direct",
       "currency": "HKD",
-      "quote_time": "2026-12-30 14:50:53",
+      "quote_time": "2026-12-30 16:08:49",
       "fallback": false
     },
     "sz002594": {
@@ -1148,7 +1148,7 @@
       "raw_market_cap_yi": 7105.03,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:45",
+      "quote_time": "2026-12-30 16:14:15",
       "fallback": false
     },
     "sh688002": {
@@ -1161,7 +1161,7 @@
       "raw_market_cap_yi": 558.15,
       "cap_mode": "direct",
       "currency": "CNY",
-      "quote_time": "2026-12-30 15:05:53",
+      "quote_time": "2026-12-30 16:14:53",
       "fallback": false
     }
   }
